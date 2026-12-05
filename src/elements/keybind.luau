@@ -54,14 +54,21 @@ function Tab:Keybind(opts)
 
     function self_:Set(keyCode, silent)
         local wasListening = self_.Listening
+        local given = keyCode
         keyCode = Library._keyCode(keyCode)
+        -- The constructor warns when a bad Default starts it unbound; a bad
+        -- Set used to clear a working binding in silence.
+        if given ~= nil and given ~= false and given ~= "None" and keyCode == nil then
+            Library._warn(('Keybind "%s": %s is not a key. Use a KeyCode name such as "F" or "LeftShift"; the binding was cleared.'):format(tostring(self_.Name or "Keybind"), Library._describe(given)))
+        end
+        local changed = keyCode ~= self_.Value
         self_.Value = keyCode
         self_.Listening = false
         render()
         if not wasListening then
             flashStroke(frameStroke)
         end
-        if not silent then
+        if not silent and changed then
             safeCall(opts.OnChanged, keyCode)
         end
     end
