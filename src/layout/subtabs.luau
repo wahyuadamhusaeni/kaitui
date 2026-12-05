@@ -129,8 +129,14 @@ function Tab:_placeSubHighlight(sub, instant)
     else
         ui.Moving = true
         tween(ui.Highlight, props, 0.35, Enum.EasingStyle.Quint)
+        -- Token-guarded: switching again within the tween must not let the
+        -- first delay clear Moving while the second move is still running.
+        ui._moveToken = (ui._moveToken or 0) + 1
+        local moveToken = ui._moveToken
         task.delay(0.36, function()
-            ui.Moving = false
+            if ui._moveToken == moveToken then
+                ui.Moving = false
+            end
         end)
     end
     local view = ui.Strip.AbsoluteSize.X / scale
