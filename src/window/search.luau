@@ -39,7 +39,7 @@ function Window:_searchResults(query)
                     if Library._pageShown(group) then
                         consider(group.Name, { Kind = "Groupbox", Tab = tab, Sub = sub, Target = group, Path = path })
                         local groupPath = path .. "  ›  " .. group.Name
-                        for _, element in ipairs(group._items) do
+                        for _, element in ipairs(group._items or {}) do
                             if shown(element) then
                                 consider(element._searchName, { Kind = element._type, Tab = tab, Sub = sub, Target = element, Group = group, Path = groupPath })
                             end
