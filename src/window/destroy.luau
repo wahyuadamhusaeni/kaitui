@@ -65,6 +65,15 @@ function Window:Destroy()
             Library.Flags[flag] = nil
         end
     end
+    -- Toasts end with the window too: their handles report closed and the
+    -- list doesn't keep their closures (and everything they captured) alive
+    -- for as long as the script holds the window table.
+    while self._toasts and #self._toasts > 0 do
+        local dismiss = self._toasts[1]
+        if not pcall(dismiss) then
+            table.remove(self._toasts, 1)
+        end
+    end
     -- Overlays live outside the window body, so they go explicitly.
     for _, slot in ipairs({ "_watermark", "_keybindList" }) do
         local overlay = self[slot]
