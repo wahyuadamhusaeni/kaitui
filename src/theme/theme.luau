@@ -352,16 +352,29 @@ function Library._rich(text)
     if not string.find(text, "<", 1, true) then
         return text
     end
-    return (string.gsub(text, "<(/?)(%a+%d*)>", function(slash, name)
+    -- Keep the emitted markup balanced: a closing tag with nothing open is
+    -- dropped, and tags left open at the end are closed, so RichText never
+    -- sees a stray </font> or an unclosed <font>.
+    local depth = 0
+    local out = (string.gsub(text, "<(/?)(%a+%d*)>", function(slash, name)
         local key = Library._toneTags[string.lower(name)]
         if not key then
             return nil
         end
         if slash == "/" then
+            if depth == 0 then
+                return ""
+            end
+            depth -= 1
             return "</font>"
         end
+        depth += 1
         return '<font color="' .. hexOf(Theme[key]) .. '">'
     end))
+    if depth > 0 then
+        out ..= string.rep("</font>", depth)
+    end
+    return out
 end
 
 -- Library.Colorize("12 ms", "Success") or Library:Colorize(text, Color3).
@@ -544,6 +557,19 @@ function Window:LoadTheme(name, instant)
     if not ok or type(data) ~= "table" then
         return false, "theme is not valid JSON"
     end
+    -- SetTheme skips values it cannot parse and reports success anyway, so
+    -- a file with no usable colour at all must fail here instead of
+    -- claiming the theme's name while the palette stays as it was.
+    local usable = false
+    for _, key in ipairs(THEME_KEYS) do
+        if data[key] ~= nil and toColor(data[key]) then
+            usable = true
+            break
+        end
+    end
+    if not usable then
+        return false, "theme has no usable colours"
+    end
     Library.ThemeName = name
     return Library:SetTheme(data, instant)
 end
@@ -585,7 +611,16 @@ function Window:ListThemes()
 end
 
 function Window:GetDefaultTheme()
-    return readText(themeFolder(self) .. "/default.txt")
+    local text = readText(themeFolder(self) .. "/default.txt")
+    if type(text) == "string" then
+        -- A hand-edited file can carry stray whitespace or a trailing
+        -- newline; the stored name is used verbatim, so trim it here.
+        text = text:match("^%s*(.-)%s*$")
+        if text == "" then
+            return nil
+        end
+    end
+    return text
 end
 
 function Window:SetDefaultTheme(name)
@@ -595,13 +630,21 @@ function Window:SetDefaultTheme(name)
     ensureFolder(self.ConfigFolder)
     ensureFolder(themeFolder(self))
     local path = themeFolder(self) .. "/default.txt"
+    if name ~= nil then
+        name = tostring(name):match("^%s*(.-)%s*$")
+    end
     if name == nil or name == "" then
         if isfile(path) and type(delfile) == "function" then
             pcall(delfile, path)
         end
         return true
     end
-    return pcall(writefile, path, tostring(name))
+    -- A name that matches nothing would be written happily and then fail
+    -- silently on every launch; refuse it like SaveTheme refuses bad names.
+    if not Library.ThemePresets[name] and not isfile(themeFolder(self) .. "/" .. name .. ".json") then
+        return false, "no theme named " .. name
+    end
+    return pcall(writefile, path, name)
 end
 
 function Window:_applyDefaultTheme()
