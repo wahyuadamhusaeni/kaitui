@@ -67,3 +67,53 @@ check("progress rejects NaN before rendering or callback", function()
     assert(control:Get() == 1, "finite progress no longer clamps to the maximum")
     control:Destroy()
 end)
+
+check("table row methods notify and own their rows", function()
+    local calls = 0
+    local control = Tab:CreateTable({
+        Name = "Row API",
+        Columns = {
+            { Name = "Item", Type = "Text" },
+            { Name = "Amount", Type = "Number" },
+        },
+        Rows = {},
+        OnChanged = function()
+            calls += 1
+        end,
+    })
+    local row = { Item = "Egg", Amount = 3 }
+    control:AddRow(row)
+    assert(calls == 1, "AddRow did not fire OnChanged")
+    row.Item = "Mutated"
+    assert(control:GetRows()[1].Item == "Egg", "AddRow aliased the caller's row table")
+    control:UpdateRow(1, { Item = "Egg", Amount = 4 })
+    assert(calls == 2, "UpdateRow did not fire OnChanged")
+    control:RemoveRow(1)
+    assert(calls == 3, "RemoveRow did not fire OnChanged")
+    control:Destroy()
+end)
+
+check("autoload can be retried after being set", function()
+    local ok, err = Window:LoadAutoload()
+    assert(ok == false and err == "no autoload config", "an early LoadAutoload spent the one shot")
+    assert(Window:SaveConfig("Auto") == true, "test config could not be saved")
+    Window:SetAutoload("Auto")
+    local ok2 = Window:LoadAutoload()
+    assert(ok2 == true, "autoload set after an early call never ran")
+end)
+
+check("preset switch resets tone colours", function()
+    KaitUI:SetTheme({ Success = "#FF0000" })
+    assert(KaitUI.Theme.Success == Color3.fromRGB(255, 0, 0), "custom tone was not applied")
+    KaitUI:SetTheme("Midnight")
+    assert(KaitUI.Theme.Success == Color3.fromRGB(150, 220, 170), "preset left a stale tone colour behind")
+    KaitUI:SetTheme("KaitUI")
+end)
+
+check("theme file with no usable colours is refused", function()
+    assert(Window:SaveTheme("Broken") == true, "test theme could not be saved")
+    writefile(Window.ConfigFolder .. "/themes/Broken.json", "{}")
+    local ok = Window:LoadTheme("Broken")
+    assert(ok == false, "an empty theme file loaded as a success")
+    Window:DeleteTheme("Broken")
+end)
