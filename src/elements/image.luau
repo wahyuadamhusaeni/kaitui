@@ -127,8 +127,11 @@ function Tab:Image(opts)
     function handle:SetImage(source)
         generation += 1
         local current = generation
-        handle.Value = source
+        -- The value only moves on success: a rejected source used to be
+        -- recorded anyway, so Get (and a config save) returned a source
+        -- the element never showed.
         if source == nil or source == "" or source == "None" then
+            handle.Value = source
             tween(image, { ImageTransparency = 1 }, 0.2)
             tween(parts.Placeholder, { ImageTransparency = 0.3 }, 0.2)
             return true
@@ -158,6 +161,7 @@ function Tab:Image(opts)
             Library._warn(named .. ": " .. tostring(err) .. ". Use an asset id, \"rbxassetid://...\", a link, a file in the backgrounds folder, a preset name or \"Avatar\".")
             return false, err
         end
+        handle.Value = source
         image.ImageTransparency = 1
         image.Image = asset
         -- Fade in once it has loaded, or after a few seconds regardless.
