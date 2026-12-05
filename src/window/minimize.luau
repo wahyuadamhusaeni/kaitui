@@ -764,7 +764,7 @@ function Window:_buildMiniBar()
         -- A grace period: the card shifts while it morphs and clamps on
         -- screen, so a pointer grazing its edge shouldn't snap it shut.
         task.delay(mode == "Expanded" and 0.28 or 0.1, function()
-            if hoverToken == token and not hovered and self.Minimized then
+            if hoverToken == token and not hovered and self.Minimized and not self._destroyed then
                 settleMode()
             end
         end)
@@ -858,7 +858,7 @@ function Window:_buildMiniBar()
         -- Clicked open while expanded: once the island has faded out, fold it
         -- back to the pill so the next minimize starts from it.
         task.delay(0.15, function()
-            if not self.Minimized then
+            if not self.Minimized and not self._destroyed then
                 setMode("Compact", true)
             end
         end)
@@ -897,7 +897,7 @@ function Window:_buildMiniBar()
         task.delay(math.clamp(tonumber(opts.Duration) or 3, 1.5, 5), function()
             if activityToken == token then
                 activityLive = false
-                if self.Minimized and not hovered then
+                if self.Minimized and not hovered and not self._destroyed then
                     settleMode()
                 end
             end
