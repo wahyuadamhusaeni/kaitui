@@ -113,17 +113,26 @@ function Tab:Input(opts)
         focused = false
         tween(boxStroke, { Color = Theme.Stroke }, 0.15)
         fitBox(false)
+        -- Only a real change commits: clicking into the box and straight
+        -- back out (or a hide releasing focus) used to re-fire the callback
+        -- with the identical text. Set already guards this way.
         if opts.Numeric then
             local number = Library._parseAmount(box.Text)
             if not number then
                 box.Text = lastText
                 return
             end
+            local changed = box.Text ~= lastText
             lastText, value = box.Text, number
-            safeCall(opts.Callback, number, enterPressed)
+            if changed then
+                safeCall(opts.Callback, number, enterPressed)
+            end
             return
         end
-        safeCall(opts.Callback, box.Text, enterPressed)
+        if box.Text ~= lastText then
+            lastText = box.Text
+            safeCall(opts.Callback, box.Text, enterPressed)
+        end
     end)
 
     return finishElement(self, opts, {
@@ -142,6 +151,9 @@ function Tab:Input(opts)
                     return
                 end
             end
+            -- Keep the committed text in step, so a later focus loss does
+            -- not fire the callback again for the value Set just delivered.
+            lastText = box.Text
             flashStroke(frameStroke)
             -- Configs load through here, so the script hears the loaded text.
             if not silent and box.Text ~= before then
