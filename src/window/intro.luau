@@ -126,7 +126,7 @@ function Window:_playIntro(morph)
         root.Position = UDim2.fromScale(0.5, 0.5)
         self:_fade(0, 0.3)
         tween(self.BodyStroke, { Transparency = 0 }, 0.3)
-        tween(shadow, { ImageTransparency = 0.6 }, 0.3)
+        tween(shadow, { ImageTransparency = self._shadowRest or 0.6 }, 0.3)
     else
         root.Position = UDim2.new(0.5, 0, 0.5, 24)
         tween(scale, { Scale = self._fitScale or 1 }, 0.5, Enum.EasingStyle.Back)
@@ -135,7 +135,7 @@ function Window:_playIntro(morph)
         tween(self.BodyStroke, { Transparency = 0 }, 0.35)
     end
     if not morph then
-        tween(shadow, { ImageTransparency = 0.6 }, 0.5)
+        tween(shadow, { ImageTransparency = self._shadowRest or 0.6 }, 0.5)
     end
 
     for index, tab in ipairs(self.Tabs) do
@@ -356,6 +356,10 @@ function Window:_showLoader(opts)
             end
         end
     end)
+    -- Registered with the window's connections like every other service
+    -- connection, so Destroy cuts it even on the path where the Gui itself
+    -- cannot be destroyed and the loader stays parented.
+    table.insert(self._connections, percentStep)
 
     task.spawn(loadLucide)
 
