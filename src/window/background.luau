@@ -106,7 +106,7 @@ function Window:SetBackground(source)
         self.Background = nil
         tween(image, { ImageTransparency = 1 }, 0.25)
         task.delay(0.25, function()
-            if self._backgroundGeneration == generation then
+            if self._backgroundGeneration == generation and not self._destroyed then
                 image.Visible = false
                 image.Image = ""
             end
