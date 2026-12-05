@@ -222,6 +222,11 @@ function Tab:Status(opts)
             elseif type(value) == "number" and value <= 1 then
                 text = string.format("%d%%", math.floor(value * 100 + 0.5))
                 tween(fill, { Size = UDim2.new(math.clamp(value, 0, 1), 0, 1, 0) }, animate and 0.4 or 0, Enum.EasingStyle.Quint)
+            else
+                -- No fraction to show (a bare number over 1 with no Max, or
+                -- plain text): empty the bar instead of leaving the previous
+                -- value's fill contradicting the text.
+                tween(fill, { Size = UDim2.new(0, 0, 1, 0) }, animate and 0.4 or 0, Enum.EasingStyle.Quint)
             end
         end
         text = Library._rich((opts.Prefix or "") .. text .. (opts.Suffix or ""))
