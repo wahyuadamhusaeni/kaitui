@@ -156,7 +156,12 @@ function Window:_applyFlags(data, silent)
             local element = Library.Flags[flag]
             if element and type(element.Set) == "function" then
                 if entryMatches(element, entry) then
-                    table.insert(queue, { Element = element, Entry = entry, Rank = table.find(order, element._type) or 0 })
+                    -- A type missing from the order loads with the other
+                    -- values, not before all of them: rank 0 put unlisted
+                    -- types (Progress, Segmented, OrderList) ahead of the
+                    -- dropdowns and sliders their callbacks may read.
+                    local rank = table.find(order, element._type) or (#order + 1) / 2
+                    table.insert(queue, { Element = element, Entry = entry, Rank = rank })
                 end
             elseif type(entry) == "table" then
                 self._pendingFlags[flag] = { Entry = entry, Silent = silent }
@@ -368,6 +373,12 @@ function Window:RenameConfig(name, newName)
     if name == newName then
         return true
     end
+    -- Without delfile the old file cannot be removed, so the rename would
+    -- report success and leave both configs behind. DeleteConfig refuses
+    -- the same situation; match it.
+    if type(delfile) ~= "function" then
+        return false, "file API unavailable"
+    end
     -- On case-insensitive file systems (Windows) "farm" and "Farm" are one file;
     -- only then is an existing "Farm" the same config being renamed.
     local caseOnly = name:lower() == newName:lower()
@@ -432,12 +443,16 @@ end
 
 -- Puts every flagged element back to the value it was created with.
 function Window:ResetConfig(silent)
-    self._pendingFlags = {}
-    for _, element in pairs(Library.Flags) do
-        if element._defaultEntry and type(element.Set) == "function" then
-            pcall(deserializeFlag, element, element._defaultEntry, silent == true)
+    -- Through the same ordered, deferred queue as a load: resetting a
+    -- toggle before the slider it reads would run its callback against
+    -- the not-yet-reset value, the hazard _applyFlags exists to prevent.
+    local data = {}
+    for flag, element in pairs(Library.Flags) do
+        if element._defaultEntry then
+            data[flag] = element._defaultEntry
         end
     end
+    self:_applyFlags(data, silent == true)
     self:_configChanged()
     return true
 end
@@ -675,11 +690,13 @@ function Window:LoadAutoload(silent)
     if self._autoloaded then
         return false, "autoload already ran"
     end
-    self._autoloaded = true
     local name = self:GetAutoload()
     if not name then
         return false, "no autoload config"
     end
+    -- Only an actual load spends the one shot: calling this before an
+    -- autoload was set used to block autoload for the window's whole life.
+    self._autoloaded = true
     local ok, err = self:LoadConfig(name, silent)
     pcall(self.Notify, self, {
         Title = ok and "Autoload" or "Autoload failed",
