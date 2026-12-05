@@ -88,9 +88,12 @@ function Window:_enableResize(minSize)
     end
 
     local function clampSize(size)
+        -- Read MaxSize live, like SetSize does: a script that raises or
+        -- lowers window.MaxSize after creation expects the grip to match.
+        local limit = (self.MaxSize or maxSize):Max(minSize)
         return Vector2.new(
-            math.floor(math.clamp(size.X, minSize.X, maxSize.X) + 0.5),
-            math.floor(math.clamp(size.Y, minSize.Y, maxSize.Y) + 0.5)
+            math.floor(math.clamp(size.X, minSize.X, limit.X) + 0.5),
+            math.floor(math.clamp(size.Y, minSize.Y, limit.Y) + 0.5)
         )
     end
 
