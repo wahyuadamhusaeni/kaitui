@@ -57,11 +57,17 @@ function Window:_createOpenButton(opts)
             if (point - (pill.AbsolutePosition - gui.AbsolutePosition)).Magnitude > 3 then
                 moved = true
             end
-            pill.AnchorPoint = Vector2.new(0, 0)
-            pill.Position = UDim2.fromOffset(
-                math.clamp(point.X, 0, math.max(gui.AbsoluteSize.X - pill.AbsoluteSize.X, 0)),
-                math.clamp(point.Y, 0, math.max(gui.AbsoluteSize.Y - pill.AbsoluteSize.Y, 0))
-            )
+            -- Only follow the pointer once it counts as a drag (the same
+            -- shape as the toggle button below): following from the first
+            -- sample keeps the gap under the threshold on a slow drag, so
+            -- the release reads as a click and toggles the window.
+            if moved then
+                pill.AnchorPoint = Vector2.new(0, 0)
+                pill.Position = UDim2.fromOffset(
+                    math.clamp(point.X, 0, math.max(gui.AbsoluteSize.X - pill.AbsoluteSize.X, 0)),
+                    math.clamp(point.Y, 0, math.max(gui.AbsoluteSize.Y - pill.AbsoluteSize.Y, 0))
+                )
+            end
         end
     end))
     table.insert(self._connections, UserInputService.InputEnded:Connect(function(input)
