@@ -1372,7 +1372,15 @@ function Window:_homeStats(list, opts, order, tab)
             values.Players.Text = #Players:GetPlayers() .. "/" .. Players.MaxPlayers
         end
         if session then
-            session.Text = formatDuration(os.clock() - started)
+            -- Session and Uptime are two names for the same figure; when a
+            -- script lists both, both labels get the reading, not just one.
+            local text = formatDuration(os.clock() - started)
+            if values.Session then
+                values.Session.Text = text
+            end
+            if values.Uptime then
+                values.Uptime.Text = text
+            end
         end
         if values.Time then
             values.Time.Text = os.date(opts.TimeFormat or "%H:%M")
