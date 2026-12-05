@@ -223,6 +223,12 @@ function Tab:ColorPicker(opts)
         if not color then
             return
         end
+        -- Unchanged is a no-op, as with Slider and Toggle: a config load or
+        -- a two-way binding re-setting the held colour used to fire the
+        -- callback again (and could loop a binding that answers with Set).
+        if self_.Value and color == self_.Value then
+            return
+        end
         hue, sat, val = Color3.toHSV(color)
         commit(0.25, silent)
         flashStroke(frameStroke)
@@ -240,7 +246,7 @@ function Tab:ColorPicker(opts)
             panel.Visible = true
         else
             task.delay(0.35, function()
-                if not self_.Open then
+                if not self_.Open and not self_._destroyed then
                     panel.Visible = false
                 end
             end)
