@@ -90,6 +90,7 @@ function Tab:Slider(opts)
         Parent = valueChip,
     })
     local editing = false
+    local suppressCommit = false
     local function fitChip(instant)
         local width
         if editing then
@@ -197,7 +198,7 @@ function Tab:Slider(opts)
         valueLabel.Visible = true
         chipButton.Visible = true
         tween(chipStroke, { Color = Theme.Stroke }, 0.2)
-        if typed then
+        if typed and not suppressCommit then
             self_:Set(typed)
         end
         fitChip(false)
@@ -316,7 +317,11 @@ function Tab:Slider(opts)
         end
         -- Typing in the value chip ends too, so a hidden or disabled slider can't change.
         if valueBox:IsFocused() then
+            -- ReleaseFocus fires FocusLost, whose handler would otherwise
+            -- commit the half-typed text: hiding is a cancel, not an Enter.
+            suppressCommit = true
             valueBox:ReleaseFocus()
+            suppressCommit = false
         end
     end
 
