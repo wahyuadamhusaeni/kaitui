@@ -78,6 +78,11 @@ end
 local function hopServers(window, order, pick, title)
     task.spawn(function()
         local servers = fetchServers(order)
+        -- The fetch can take seconds; the window may be gone by then, and a
+        -- notification would be parented into the destroyed Gui.
+        if window._destroyed then
+            return
+        end
         if not servers then
             window:Notify({ Title = title .. " failed", Content = "Could not load the server list", Type = "Error", Duration = 4 })
             return
