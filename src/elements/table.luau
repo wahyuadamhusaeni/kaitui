@@ -1238,6 +1238,10 @@ function Tab:Table(opts)
     end
 
     function handle:SetRows(rows, silent)
+        -- The cell picker holds the row it was opened on; replacing every
+        -- row would leave it writing into an orphaned table (SetColumns
+        -- already closes it for the same reason).
+        closePicker()
         handle.Rows = {}
         for index, row in ipairs(type(rows) == "table" and rows or {}) do
             row = type(row) == "table" and row or { row }
@@ -1257,12 +1261,17 @@ function Tab:Table(opts)
 
     function handle:AddRow(row, position)
         row = type(row) == "table" and row or { row }
+        -- Editable tables own their rows (SetRows clones them): an aliased
+        -- row would let cell edits mutate the caller's table, and caller
+        -- edits change the table without a render.
+        row = editable and table.clone(row) or row
         local index = #handle.Rows + 1
         if tonumber(position) then
             index = math.clamp(math.floor(position), 1, index)
         end
         table.insert(handle.Rows, index, row)
         render()
+        changed()
         return index
     end
 
@@ -1271,8 +1280,11 @@ function Tab:Table(opts)
         if not handle.Rows[index] then
             return false
         end
-        handle.Rows[index] = type(row) == "table" and row or { row }
+        closePicker()
+        row = type(row) == "table" and row or { row }
+        handle.Rows[index] = editable and table.clone(row) or row
         render()
+        changed()
         for _, entry in ipairs(pool) do
             if entry.Index == index and entry.Frame.Visible then
                 local restColor = entry.Highlighted and Theme.Accent or Theme.Surface3
@@ -1292,8 +1304,10 @@ function Tab:Table(opts)
         if not handle.Rows[index] then
             return false
         end
+        closePicker()
         table.remove(handle.Rows, index)
         render()
+        changed()
         return true
     end
 
