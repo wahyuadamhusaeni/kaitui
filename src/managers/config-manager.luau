@@ -355,13 +355,28 @@ function Tab:ConfigManager(opts)
             notify(false, "Invalid name", 'Names cannot contain \\ / : * ? " < > |')
             return
         end
-        local ok, err = window:SaveConfig(name)
-        if ok then
-            window.LoadedConfig = name
-            nameInput:Set("")
-            select(name)
+        local function run()
+            local ok, err = window:SaveConfig(name)
+            if ok then
+                window.LoadedConfig = name
+                nameInput:Set("")
+                select(name)
+            end
+            notify(ok, ok and "Config created" or "Create failed", ok and name or tostring(err))
         end
-        notify(ok, ok and "Config created" or "Create failed", ok and name or tostring(err))
+        -- Creating over an existing config replaces it; Import asks first
+        -- in the same situation, so Create does too.
+        if window:ConfigExists(name) then
+            window:Confirm({
+                Title = "Overwrite config?",
+                Content = ("%s already exists. Replace it with the current settings?"):format(name),
+                Icon = "triangle-alert",
+                ConfirmText = "Overwrite",
+                Callback = run,
+            })
+            return
+        end
+        run()
     end
 
     function manager:Save(name)
@@ -392,7 +407,14 @@ function Tab:ConfigManager(opts)
             return
         end
         local ok, err = window:LoadConfig(name)
-        refreshStatus()
+        if ok then
+            -- Follow the load, like Create, Rename and Import do: leaving
+            -- the old selection in place makes the next Save or Delete act
+            -- on a different config than the one just loaded.
+            select(name)
+        else
+            refreshStatus()
+        end
         notify(ok, ok and "Config loaded" or "Load failed", ok and name or tostring(err))
     end
 
@@ -415,7 +437,12 @@ function Tab:ConfigManager(opts)
                     if window:GetAutoload("Global") == name then
                         window:SetAutoload(nil, "Global")
                     end
-                    list:Set(nil, true)
+                    -- Only the deleted config's own selection is cleared;
+                    -- deleting a different one keeps the current pick and
+                    -- whatever is typed in the name box.
+                    if list:Get() == name then
+                        list:Set(nil, true)
+                    end
                 end
                 manager:Refresh()
                 notify(ok, ok and "Config deleted" or "Delete failed", ok and name or tostring(err))
