@@ -640,12 +640,12 @@ function Tab:Dropdown(opts)
             tween(popupShadow, { ImageTransparency = 1 }, 0.16)
             local generation = closeGeneration
             task.delay(0.14, function()
-                if closeGeneration == generation and not self_.Open then
+                if closeGeneration == generation and not self_.Open and not self_._destroyed then
                     tween(panelStroke, { Transparency = 1 }, 0.06)
                 end
             end)
             task.delay(0.21, function()
-                if closeGeneration == generation and not self_.Open then
+                if closeGeneration == generation and not self_.Open and not self_._destroyed then
                     popup.Visible = false
                     if stopFollowing then
                         stopFollowing()
@@ -866,12 +866,23 @@ function Tab:Dropdown(opts)
     end
 
     selectAll.MouseButton1Click:Connect(function()
+        local added = false
         for _, option in ipairs(shown) do
+            if not selected[option] then
+                added = true
+            end
             selected[option] = true
         end
-        commit()
+        -- No change, no callback: Refresh diffs before calling back, and
+        -- the bulk buttons now do the same.
+        if added then
+            commit()
+        end
     end)
     clearAll.MouseButton1Click:Connect(function()
+        if next(selected) == nil then
+            return
+        end
         selected = {}
         commit()
     end)
