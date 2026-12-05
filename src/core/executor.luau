@@ -147,9 +147,13 @@ local function fetchGameInfo()
         local ok, info = pcall(function()
             return MarketplaceService:GetProductInfo(game.PlaceId)
         end)
-        gameInfoCache = ok and type(info) == "table" and info or false
+        -- Only a success is cached: one early failure used to leave the
+        -- game name "Unknown game" for the rest of the session.
+        if ok and type(info) == "table" then
+            gameInfoCache = info
+        end
     end
-    return gameInfoCache or nil
+    return gameInfoCache
 end
 
 local function detectGameName()
