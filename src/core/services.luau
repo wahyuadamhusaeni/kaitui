@@ -101,9 +101,10 @@ local function normalize(source, map)
         local low, high = tonumber(opts.Range[1]), tonumber(opts.Range[2])
         if low == nil or high == nil then
             Library._warn(where .. ": Range should be { min, max } with two numbers. It was ignored.")
+        else
+            opts.Min = opts.Min or low
+            opts.Max = opts.Max or high
         end
-        opts.Min = opts.Min or low
-        opts.Max = opts.Max or high
     end
     -- A reversed range would make every math.clamp(value, Min, Max) throw.
     if type(opts.Min) == "number" and type(opts.Max) == "number" and opts.Min > opts.Max then
@@ -258,7 +259,10 @@ local function finishElement(tab, opts, element, frame, kind)
             window:_hideTooltip()
         end
         for _, disconnect in ipairs(element._listeners) do
-            disconnect()
+            -- One listener throwing must not abort the teardown: the flag
+            -- removal and the frame destroy below still have to run, and
+            -- _destroyed is already set, so a retry would never happen.
+            pcall(disconnect)
         end
         element._listeners = {}
         if tab and tab._items then
@@ -338,6 +342,12 @@ local function preset(background, surface, surface2, surface3, strokeColor, stro
         AccentDark = rgb(table.unpack(accentDark)),
         Text = rgb(table.unpack(text)),
         Muted = Library._readableMuted(rgb(table.unpack(muted)), rgb(table.unpack(text)), rgb(table.unpack(surface2))),
+        -- The tone colours are the library defaults in every preset, so
+        -- switching presets resets them too instead of leaving whatever a
+        -- previously loaded saved theme set.
+        Warning = rgb(240, 176, 108),
+        Success = rgb(150, 220, 170),
+        Error = rgb(240, 120, 120),
     }
 end
 
