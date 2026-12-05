@@ -48,7 +48,11 @@ function Tab:_refreshEmpty()
     if self._subTabs then
         empty.Visible = false
     else
+        -- The Columns holder stays in the list once it exists, so on its
+        -- own it must not count as content: with no elements and no
+        -- groupboxes left, the empty prompt comes back.
         empty.Visible = self._childCount == 0
+            or (self._columnSet ~= nil and #self._items == 0 and #self._groupboxes == 0)
     end
 end
 
@@ -853,6 +857,14 @@ function Tab:Groupbox(opts, icon)
             tween(panelShadow, { ImageTransparency = 0.35 }, 0.3)
             group._popSpot = Vector2.new(panel.Position.X.Offset, panel.Position.Y.Offset)
         end
+        if suppressClick then
+            -- The click this drag suppresses fires within this same input
+            -- step or not at all. Clear the flag a step later, so a release
+            -- off the header cannot leave it set to eat the next real click.
+            task.defer(function()
+                suppressClick = false
+            end)
+        end
     end, group)
     if popButton then
         popButton.MouseEnter:Connect(function()
@@ -1132,6 +1144,7 @@ function Tab:Tabbox(opts)
             for index, other in ipairs(tabbox.Tabs) do
                 if other.Title == page or index == page then
                     found = other
+                    break
                 end
             end
             page = found
