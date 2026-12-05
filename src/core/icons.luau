@@ -1,6 +1,12 @@
+local lucideFailedAt = -math.huge
 local function loadLucide()
     if lucideSet ~= nil then
-        return lucideSet
+        -- A failed fetch is retried after a cooldown instead of disabling
+        -- icons for the whole session; the cooldown keeps a dead network
+        -- from being fetched again for every icon.
+        if lucideSet ~= false or os.clock() - lucideFailedAt < 30 then
+            return lucideSet
+        end
     end
     local ok, result = pcall(function()
         local source = game:HttpGet(LUCIDE_URL)
@@ -10,6 +16,7 @@ local function loadLucide()
         lucideSet = result
     else
         lucideSet = false
+        lucideFailedAt = os.clock()
         warn("[KaitUI] lucide icons unavailable: " .. tostring(result))
     end
     return lucideSet
@@ -77,9 +84,15 @@ function Library:LoadFont(opts)
         return false
     end
     local family = getcustomasset(familyPath)
+    -- Only weights whose download actually succeeded are in the family;
+    -- pointing a Font at a face the family doesn't declare breaks it.
+    local have = {}
+    for _, entry in ipairs(faces) do
+        have[entry.name] = true
+    end
     local function face(weightName, fallback)
         local info = FONT_WEIGHTS[weightName]
-        if info and weights[weightName] then
+        if info and have[weightName] then
             return Font.new(family, info[2])
         end
         return fallback
