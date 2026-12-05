@@ -476,15 +476,26 @@ function Tab:ThemeManager(opts)
             if type(value) ~= "table" then
                 return
             end
-            if type(value.Colors) == "table" then
+            local hadColors = type(value.Colors) == "table"
+            if hadColors then
                 Library:SetTheme(value.Colors)
             end
             local name = type(value.Name) == "string" and value.Name or nil
             if name and Library.ThemePresets[name] then
+                -- A config that names a preset but carries no colours (an
+                -- older or hand-edited one) still has to apply the preset,
+                -- not just claim its name.
+                if not hadColors then
+                    Library:SetTheme(name)
+                end
                 Library.ThemeName = name
                 presets:Set(name, true)
                 themes:Set(nil, true)
             else
+                -- Same for a saved theme: named but colourless, load it.
+                if name and not hadColors and table.find(window:ListThemes(), name) then
+                    window:LoadTheme(name, true)
+                end
                 if name then
                     Library.ThemeName = name
                 end
