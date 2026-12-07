@@ -370,7 +370,7 @@ function Tab:OrderList(opts)
         layout(false)
         tween(entry.Stroke, { Color = Theme.Accent }, 0.08)
         task.delay(0.18, function()
-            if entry ~= dragging then
+            if entry ~= dragging and entry.Stroke.Parent then
                 tween(entry.Stroke, { Color = Theme.Stroke }, 0.3)
             end
         end)
