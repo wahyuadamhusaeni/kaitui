@@ -278,7 +278,9 @@ function Tab:Segmented(opts)
                 pick(i, false, true)
                 tween(trackStroke, { Color = Theme.StrokeHover }, 0.08)
                 task.delay(0.12, function()
-                    tween(trackStroke, { Color = Theme.Stroke }, 0.2)
+                    if trackStroke.Parent then
+                        tween(trackStroke, { Color = Theme.Stroke }, 0.2)
+                    end
                 end)
             end)
             buttons[i] = button
