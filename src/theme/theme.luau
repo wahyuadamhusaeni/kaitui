@@ -311,8 +311,10 @@ function Library._gateButton(tab, opts)
                     holding += 1
                     tween(fill, { BackgroundTransparency = 0.45 }, 0.08)
                     task.delay(0.12, function()
-                        fill.BackgroundTransparency = 0.7
-                        tween(fill, { Size = UDim2.fromScale(0, 1) }, 0.25, Enum.EasingStyle.Quint)
+                        if fill.Parent then
+                            fill.BackgroundTransparency = 0.7
+                            tween(fill, { Size = UDim2.fromScale(0, 1) }, 0.25, Enum.EasingStyle.Quint)
+                        end
                     end)
                     safeCall(real)
                 end
