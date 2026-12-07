@@ -465,7 +465,9 @@ function Tab:Toggle(opts)
         if animate then
             tween(knob, { Size = UDim2.fromOffset(knobSize + 4, knobSize - 2) }, 0.08)
             task.delay(0.08, function()
-                tween(knob, { Size = UDim2.fromOffset(knobSize, knobSize) }, 0.2, Enum.EasingStyle.Back)
+                if knob.Parent then
+                    tween(knob, { Size = UDim2.fromOffset(knobSize, knobSize) }, 0.2, Enum.EasingStyle.Back)
+                end
             end)
         end
     end
