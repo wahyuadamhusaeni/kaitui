@@ -117,3 +117,40 @@ check("theme file with no usable colours is refused", function()
     assert(ok == false, "an empty theme file loaded as a success")
     Window:DeleteTheme("Broken")
 end)
+
+check("destroyed elements skip their delayed tweens", function()
+    -- A Set schedules a cosmetic tween a moment later; destroying the
+    -- element first must not error when that callback fires. The mock
+    -- fails TweenService:Create on a destroyed instance, like the engine.
+    local toggle = Tab:CreateToggle({ Name = "Delayed toggle", Default = false })
+    toggle:Set(true)
+    toggle:Destroy()
+    local slider = Tab:CreateSlider({ Name = "Delayed slider", Min = 0, Max = 100, Default = 0 })
+    slider:Set(75)
+    slider:Destroy()
+    local tableControl = Tab:CreateTable({
+        Name = "Delayed table",
+        Columns = {
+            { Name = "Item", Type = "Text" },
+            { Name = "Amount", Type = "Number" },
+        },
+        Rows = { { Item = "Egg", Amount = 3 } },
+    })
+    tableControl:UpdateRow(1, { Item = "Egg", Amount = 4 })
+    tableControl:Destroy()
+    -- Longest delayed tween above fires at 0.22 s; wait past all of them.
+    task.wait(0.5)
+end)
+
+check("SetProgress on a dismissed toast does nothing", function()
+    -- The demo's progress toast keeps calling SetProgress after the toast
+    -- is gone; the handle must stay inert instead of tweening a
+    -- destroyed progress bar.
+    local toast = KaitUI:Notify({ Title = "Delayed progress", Content = "x", Progress = 0 })
+    toast:Dismiss()
+    -- Past the 0.22 s collapse and the 0.24 s destroy that follow dismiss.
+    task.wait(0.5)
+    toast:SetProgress(0.5)
+    toast:SetContent("still fine")
+    toast:SetTitle("still fine")
+end)
