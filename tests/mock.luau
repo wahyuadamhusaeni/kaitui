@@ -954,6 +954,7 @@ function TweenMt:Pause() end
 function TweenMt:Destroy() end
 rawget(TweenService, "_extra").Create = function(_, obj, info, goal)
     if typeof(obj) ~= "Instance" then error("TweenService:Create: Instance expected, got " .. typeof(obj), 2) end
+    if rawget(obj, "_destroyed") then error("TweenService:Create: instance has been destroyed", 2) end
     if typeof(info) ~= "TweenInfo" then error("TweenService:Create: TweenInfo expected", 2) end
     if rawtype(goal) ~= "table" then error("TweenService:Create: property table expected", 2) end
     for k, v in pairs(goal) do
