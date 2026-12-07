@@ -688,7 +688,7 @@ function Window:_buildMiniBar()
                 target.Position = UDim2.new(0.5, 0, 0, 6)
             end
             task.delay(0.1, function()
-                if modeToken == token then
+                if modeToken == token and not self._destroyed then
                     tween(target, { GroupTransparency = 0 }, 0.22, Enum.EasingStyle.Quad)
                     if target ~= compact then
                         tween(target, { Position = UDim2.fromScale(0.5, 0) }, 0.32, Enum.EasingStyle.Quint)
@@ -713,7 +713,7 @@ function Window:_buildMiniBar()
     end
 
     self._islandSettle = function()
-        if self.Minimized and island.Visible and not dragging then
+        if self.Minimized and island.Visible and not dragging and not self._destroyed then
             settleMode()
         end
     end
@@ -747,7 +747,7 @@ function Window:_buildMiniBar()
             tween(islandScale, { Scale = 1.04 }, 0.18, Enum.EasingStyle.Quint)
         end
         task.delay(0.12, function()
-            if hoverToken == token and hovered and self.Minimized and not dragging then
+            if hoverToken == token and hovered and self.Minimized and not dragging and not self._destroyed then
                 self:_refreshMini()
                 refreshSession()
                 setMode("Expanded")
@@ -1295,7 +1295,7 @@ function Window:Restore()
         self.Root.Visible = true
     end)
     task.delay(0.4, function()
-        if self._ghost == ghost and self._minimizeGeneration == generation then
+        if self._ghost == ghost and self._minimizeGeneration == generation and not self._destroyed then
             dissolve(self, ghost, ghostStroke, 0.22)
         end
     end)
@@ -1378,7 +1378,7 @@ function Window:Toggle(open)
             self.Root.Visible = true
         end)
         task.delay(0.3, function()
-            if self._ghost == ghost and self._minimizeGeneration == generation then
+            if self._ghost == ghost and self._minimizeGeneration == generation and not self._destroyed then
                 dissolve(self, ghost, ghostStroke, 0.18)
             end
         end)
