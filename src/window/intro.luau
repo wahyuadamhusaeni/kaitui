@@ -395,9 +395,11 @@ function Window:_showLoader(opts)
 
         task.delay(0.28, function()
             self:_playIntro(true)
-            tween(loader, { GroupTransparency = 1 }, 0.25)
-            tween(loaderStroke, { Transparency = 1 }, 0.2)
-            tween(loaderShadow, { ImageTransparency = 1 }, 0.2)
+            if loader.Parent then
+                tween(loader, { GroupTransparency = 1 }, 0.25)
+                tween(loaderStroke, { Transparency = 1 }, 0.2)
+                tween(loaderShadow, { ImageTransparency = 1 }, 0.2)
+            end
         end)
         task.delay(0.6, function()
             loader:Destroy()
@@ -685,10 +687,12 @@ function Window:_showLoader(opts)
             laidOut = true
             fit(0.35)
             task.delay(0.12, function()
-                tween(warnCard, { GroupTransparency = 0 }, 0.3)
-                badge.Size = UDim2.fromOffset(34, 34)
-                badge.Position = UDim2.fromOffset(PAD + 5, PAD + 5)
-                tween(badge, { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(PAD, PAD) }, 0.45, Enum.EasingStyle.Back)
+                if warnCard.Parent then
+                    tween(warnCard, { GroupTransparency = 0 }, 0.3)
+                    badge.Size = UDim2.fromOffset(34, 34)
+                    badge.Position = UDim2.fromOffset(PAD + 5, PAD + 5)
+                    tween(badge, { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(PAD, PAD) }, 0.45, Enum.EasingStyle.Back)
+                end
             end)
         end)
     end
@@ -708,7 +712,9 @@ function Window:_showLoader(opts)
     end
 
     task.delay(duration, function()
-        tween(fill, { Size = UDim2.fromScale(1, 1) }, 0.25, Enum.EasingStyle.Quint)
+        if fill.Parent then
+            tween(fill, { Size = UDim2.fromScale(1, 1) }, 0.25, Enum.EasingStyle.Quint)
+        end
         task.delay(0.25, function()
             if not loader.Parent then
                 return
