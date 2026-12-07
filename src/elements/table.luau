@@ -1290,7 +1290,7 @@ function Tab:Table(opts)
                 local restColor = entry.Highlighted and Theme.Accent or Theme.Surface3
                 tween(entry.Frame, { BackgroundColor3 = Theme.Accent, BackgroundTransparency = 0.7 }, 0.08)
                 task.delay(0.1, function()
-                    if not entry.Hover then
+                    if not entry.Hover and entry.Frame.Parent then
                         tween(entry.Frame, { BackgroundColor3 = restColor, BackgroundTransparency = entry.Rest }, 0.5)
                     end
                 end)
