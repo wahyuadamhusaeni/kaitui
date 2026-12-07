@@ -211,7 +211,9 @@ function Window:Notify(opts)
         tween(shadow, { ImageTransparency = 1 }, 0.2)
         task.delay(0.22, function()
             outer.ClipsDescendants = true
-            tween(outer, { Size = UDim2.new(1, 0, 0, -4) }, 0.22, Enum.EasingStyle.Quint)
+            if outer.Parent then
+                tween(outer, { Size = UDim2.new(1, 0, 0, -4) }, 0.22, Enum.EasingStyle.Quint)
+            end
             task.delay(0.24, function()
                 outer:Destroy()
             end)
@@ -340,6 +342,7 @@ function Window:Notify(opts)
         column.Visible = text ~= "" or column:FindFirstChildWhichIsA("Frame") ~= nil
     end
     function handle.SetProgress(first, second)
+        if dismissed then return end
         local fraction = tonumber(argument(first, second)) or 0
         manual = true
         track.Visible = true
