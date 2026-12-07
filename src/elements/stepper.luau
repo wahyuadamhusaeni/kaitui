@@ -110,7 +110,9 @@ function Tab:Stepper(opts)
         fromButton = false
         tween(groupStroke, { Color = Theme.StrokeHover }, 0.08)
         task.delay(0.12, function()
-            tween(groupStroke, { Color = Theme.Stroke }, 0.2)
+            if groupStroke.Parent then
+                tween(groupStroke, { Color = Theme.Stroke }, 0.2)
+            end
         end)
     end
     -- Each press bumps a generation; a repeat loop only runs while its own press is
