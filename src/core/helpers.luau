@@ -405,7 +405,9 @@ local function flashStroke(strokeObject)
     end
     tween(strokeObject, { Color = Theme.Accent, Transparency = 0.2 }, 0.08)
     task.delay(0.12, function()
-        tween(strokeObject, { Color = Theme.Stroke, Transparency = 0 }, 0.35)
+        if strokeObject.Parent then
+            tween(strokeObject, { Color = Theme.Stroke, Transparency = 0 }, 0.35)
+        end
     end)
 end
 
