@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-07
+
+### Fixed
+
+- Delayed cosmetic tweens no longer error when their element or window is destroyed meanwhile: the toggle knob restore, slider settle and bounce, segmented and stepper stroke restores, order list row restore, table row flash restore, flash stroke restore, hold button release, intro finish and prompt card tweens, toast dismiss collapse, and the minimize island layer fade, hover expansion, settle and ghost dissolve all skip when the target is gone.
+- Calling `SetProgress` on a dismissed toast does nothing instead of erroring, so a script that keeps reporting progress after `Close` stays quiet.
+
 ## [1.0.1] - 2026-12-05
 
 ### Fixed
