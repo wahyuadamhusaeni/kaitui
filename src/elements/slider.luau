@@ -238,7 +238,7 @@ function Tab:Slider(opts)
         local overshoot = (target >= previousFrac and 1 or -1) * (5 / width)
         moveTo(math.clamp(target + overshoot, 0, 1), 0.22, Enum.EasingStyle.Quint)
         task.delay(0.22, function()
-            if not dragging then
+            if not dragging and knob.Parent then
                 moveTo(fraction(), 0.18, Enum.EasingStyle.Quint)
             end
         end)
@@ -249,8 +249,10 @@ function Tab:Slider(opts)
         tween(knob, { Size = UDim2.fromOffset(14, 12) }, 0.08)
         tween(knobGlow, { Size = UDim2.fromOffset(32, 32), ImageTransparency = 0.78 }, 0.12)
         task.delay(0.1, function()
-            tween(knob, { Size = UDim2.fromOffset(12, 12) }, 0.25, Enum.EasingStyle.Quint)
-            tween(knobGlow, { Size = UDim2.fromOffset(28, 28), ImageTransparency = 0.85 }, 0.25)
+            if knob.Parent then
+                tween(knob, { Size = UDim2.fromOffset(12, 12) }, 0.25, Enum.EasingStyle.Quint)
+                tween(knobGlow, { Size = UDim2.fromOffset(28, 28), ImageTransparency = 0.85 }, 0.25)
+            end
         end)
     end
 
