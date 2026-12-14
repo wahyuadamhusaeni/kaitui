@@ -7,7 +7,7 @@ function Tab:PlayerPicker(opts)
     local multi = opts.Multi == true
     local includeSelf = opts.IncludeSelf == true
     local display = opts.Display or "Both"
-    local flag = opts.Flag
+    local flag = type(opts.Flag) == "string" and opts.Flag or nil
     local userCallback = opts.Callback
     local window = self.Window
 
@@ -235,9 +235,23 @@ function Tab:PlayerPicker(opts)
         return handle:GetName()
     end
 
+    local added, removing
     -- Rebuilds the rows from the server. The callback runs if a pick left.
     local function rebuild(leaving, silent)
         if handle._destroyed then
+            return
+        end
+        -- Window:Destroy does not destroy elements, so the Players
+        -- connections outlive the window unless they cut themselves off
+        -- here; otherwise every re-execute stacks another pair that keeps
+        -- rebuilding (and calling back) for a window that is gone.
+        if window and window._destroyed then
+            if added then
+                added:Disconnect()
+            end
+            if removing then
+                removing:Disconnect()
+            end
             return
         end
         current = buildProxies(leaving)
@@ -275,10 +289,10 @@ function Tab:PlayerPicker(opts)
         return list
     end
 
-    local added = Players.PlayerAdded:Connect(function()
+    added = Players.PlayerAdded:Connect(function()
         rebuild(nil, true)
     end)
-    local removing = Players.PlayerRemoving:Connect(function(player)
+    removing = Players.PlayerRemoving:Connect(function(player)
         rebuild(player, false)
     end)
     table.insert(handle._listeners, function()

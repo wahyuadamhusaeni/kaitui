@@ -108,6 +108,10 @@ function Tab:Stepper(opts)
         fromButton = true
         self_:Set(self_.Value + direction * step)
         fromButton = false
+        -- The callback may destroy the stepper; its stroke is gone then.
+        if not groupStroke.Parent then
+            return
+        end
         tween(groupStroke, { Color = Theme.StrokeHover }, 0.08)
         task.delay(0.12, function()
             if groupStroke.Parent then

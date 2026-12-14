@@ -212,9 +212,17 @@ function Tab:Segmented(opts)
         track.Size = UDim2.fromOffset(width, chipHeight)
     end
 
+    -- A value that isn't an option yet (a config loaded before SetOptions) is
+    -- kept and picked once SetOptions offers it.
+    local waiting = nil
     local function pick(i, silent, fromClick)
         if i == index or not options[i] then
             return
+        end
+        if fromClick then
+            -- The player's own pick wins over a pending config value;
+            -- otherwise SetOptions would later override it unasked.
+            waiting = nil
         end
         index = i
         handle.Value = values[i]
@@ -276,6 +284,9 @@ function Tab:Segmented(opts)
                     return
                 end
                 pick(i, false, true)
+                if not trackStroke.Parent then
+                    return
+                end
                 tween(trackStroke, { Color = Theme.StrokeHover }, 0.08)
                 task.delay(0.12, function()
                     if trackStroke.Parent then
@@ -289,9 +300,6 @@ function Tab:Segmented(opts)
         layout()
     end
 
-    -- A value that isn't an option yet (a config loaded before SetOptions) is
-    -- kept and picked once SetOptions offers it.
-    local waiting = nil
     function handle:Set(value, silent)
         local i = resolve(value)
         if i then
@@ -299,7 +307,18 @@ function Tab:Segmented(opts)
             pick(i, silent)
         elseif value ~= nil then
             waiting = value
+        else
+            waiting = nil
         end
+    end
+
+    -- Configs save the pending value too, like Dropdown and OrderList keep
+    -- theirs, instead of the option that happens to be shown meanwhile.
+    function handle:_saveValue()
+        if waiting ~= nil then
+            return waiting
+        end
+        return values[index]
     end
 
     function handle:Get()

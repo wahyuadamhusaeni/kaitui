@@ -325,6 +325,12 @@ function Tab:Status(opts)
                 local seen = window.Open and (not window.Minimized or opts.Pin)
                 if seen then
                     local ok, value, extra = isolatedCall(opts.Update)
+                    -- Update may yield (a RemoteFunction call); the element
+                    -- can be destroyed meanwhile, and rendering then would
+                    -- tween destroyed labels.
+                    if not running or not frame.Parent then
+                        break
+                    end
                     if ok then
                         local before = { handle.Value, handle.Max, handle.Tone }
                         if value ~= nil then
@@ -700,6 +706,7 @@ function Tab:StatusList(opts)
         end)
         task.defer(function()
             local first = true
+            local warned = false
             while alive and frame.Parent do
                 if first or onScreen() then
                     first = false
@@ -708,7 +715,10 @@ function Tab:StatusList(opts)
                         if result ~= nil then
                             handle:Set(result)
                         end
-                    else
+                    elseif not warned then
+                        -- Once, like Status: a permanently erroring Update
+                        -- at the minimum rate would warn 20 times a second.
+                        warned = true
                         warn("[KaitUI] status list update error: " .. tostring(result))
                     end
                 end

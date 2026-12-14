@@ -261,8 +261,14 @@ function Tab:Table(opts)
             end
         end
         if type(value) == "number" then
+            if value ~= value or math.abs(value) == math.huge then
+                return tostring(value)
+            end
             local whole = value == math.floor(value)
-            local text = whole and string.format("%d", value) or string.format("%.2f", value)
+            -- %.0f, not %d: %d converts through a 64-bit integer, so a
+            -- simulator leaderboard value like 1e20 would overflow and
+            -- display as a huge negative number.
+            local text = whole and string.format("%.0f", value) or string.format("%.2f", value)
             -- Thousands separators on the whole part.
             local sign, int, rest = text:match("^(%-?)(%d+)(.*)$")
             if int then
@@ -1286,7 +1292,7 @@ function Tab:Table(opts)
         render()
         changed()
         for _, entry in ipairs(pool) do
-            if entry.Index == index and entry.Frame.Visible then
+            if entry.Index == index and entry.Frame.Visible and entry.Frame.Parent then
                 local restColor = entry.Highlighted and Theme.Accent or Theme.Surface3
                 tween(entry.Frame, { BackgroundColor3 = Theme.Accent, BackgroundTransparency = 0.7 }, 0.08)
                 task.delay(0.1, function()

@@ -593,6 +593,12 @@ function Tab:Dropdown(opts)
         if open == self_.Open then
             return
         end
+        -- A destroyed dropdown has no popup to parent, and a hidden or
+        -- disabled one must not float its popup over the window: the popup
+        -- lives outside the element frame and its disabled cover.
+        if open and (self_._destroyed or self_._userVisible == false or self_.Disabled) then
+            return
+        end
         self_.Open = open
         arrow:Set(open)
         tween(chipStroke, { Color = open and Theme.Accent or Theme.Stroke, Transparency = open and 0.35 or 0 }, 0.2)
@@ -887,30 +893,6 @@ function Tab:Dropdown(opts)
         commit()
     end)
 
-    function self_:Set(value, silent)
-        -- Set({ "B" }) on a single dropdown means "B", as CurrentOption = { "B" } does.
-        if not multi and type(value) == "table" and getmetatable(value) == nil then
-            value = value[1]
-        end
-        selected = {}
-        if multi then
-            for _, item in ipairs(type(value) == "table" and value or { value }) do
-                selected[item] = true
-            end
-        elseif value ~= nil then
-            selected[value] = true
-        end
-        renderValue(self_.Open)
-        flashStroke(frameStroke)
-        if not silent then
-            safeCall(opts.Callback, currentValue())
-        end
-    end
-
-    function self_:Get()
-        return currentValue()
-    end
-
     local function sameValue(a, b)
         if type(a) ~= "table" or type(b) ~= "table" then
             return a == b
@@ -924,6 +906,35 @@ function Tab:Dropdown(opts)
             end
         end
         return true
+    end
+
+    function self_:Set(value, silent)
+        -- Set({ "B" }) on a single dropdown means "B", as CurrentOption = { "B" } does.
+        if not multi and type(value) == "table" and getmetatable(value) == nil then
+            value = value[1]
+        end
+        local before = currentValue()
+        selected = {}
+        if multi then
+            for _, item in ipairs(type(value) == "table" and value or { value }) do
+                selected[item] = true
+            end
+        elseif value ~= nil then
+            selected[value] = true
+        end
+        renderValue(self_.Open)
+        flashStroke(frameStroke)
+        -- Setting the value it already holds is not a change, like Toggle
+        -- and ColorPicker: no callback, so a two-way binding that answers
+        -- with Set(sameValue) cannot recurse. The pick above is still
+        -- recorded, so a value whose option appears later counts then.
+        if not silent and not sameValue(before, currentValue()) then
+            safeCall(opts.Callback, currentValue())
+        end
+    end
+
+    function self_:Get()
+        return currentValue()
     end
 
     -- A kept pick only counts once its option exists, so a list filled in after a

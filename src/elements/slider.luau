@@ -201,7 +201,10 @@ function Tab:Slider(opts)
         if typed and not suppressCommit then
             self_:Set(typed)
         end
-        fitChip(false)
+        -- The callback may destroy the slider; the chip is gone then.
+        if valueChip.Parent then
+            fitChip(false)
+        end
     end)
     hit.MouseEnter:Connect(function()
         if not dragging then
