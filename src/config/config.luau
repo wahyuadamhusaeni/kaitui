@@ -322,6 +322,9 @@ function Window:SaveConfig(name)
     local ok, err = writeConfig(self, name, collectFlags(self))
     if ok then
         self.ConfigName = name
+        -- Like load, delete, rename and import: an open config manager
+        -- refreshes its list instead of missing the new config.
+        self:_configChanged()
     end
     return ok, err
 end
@@ -694,10 +697,13 @@ function Window:LoadAutoload(silent)
     if not name then
         return false, "no autoload config"
     end
-    -- Only an actual load spends the one shot: calling this before an
-    -- autoload was set used to block autoload for the window's whole life.
-    self._autoloaded = true
     local ok, err = self:LoadConfig(name, silent)
+    -- Only a successful load spends the one shot: calling this before an
+    -- autoload was set, or while its file was missing or broken, must not
+    -- block autoload for the window's whole life.
+    if ok then
+        self._autoloaded = true
+    end
     pcall(self.Notify, self, {
         Title = ok and "Autoload" or "Autoload failed",
         Content = ok and ("Loaded config %q"):format(name) or tostring(err),
