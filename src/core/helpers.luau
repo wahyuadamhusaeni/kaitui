@@ -225,10 +225,14 @@ local function defaultParent()
     end
     local core
     pcall(function()
-        core = game:GetService("CoreGui")
+        local candidate = game:GetService("CoreGui")
         local probe = Instance.new("Folder")
-        probe.Parent = core
+        probe.Parent = candidate
         probe:Destroy()
+        -- Only once parenting actually worked: GetService can succeed
+        -- while parenting into CoreGui is refused, and the PlayerGui
+        -- fallback below is for exactly that case.
+        core = candidate
     end)
     if core then
         return core
