@@ -71,7 +71,9 @@ end
 
 -- Options most elements share. Element-specific ones are checked by the element.
 local COMMON_OPTIONS = {
-    Name = "string", Desc = "string", Flag = "string", Suffix = "string", Prefix = "string", Placeholder = "string",
+    -- Flag = false is how a manager leaves itself out of configs, so the
+    -- boolean survives validation; only a string registers a flag.
+    Name = "string", Desc = "string", Flag = "string|boolean", Suffix = "string", Prefix = "string", Placeholder = "string",
     Callback = "function", OnChanged = "function", OnRelease = "function", Update = "function", Format = "function",
     Options = "table", Range = "table", Columns = "table", Rows = "table", Items = "table",
     Min = "number", Max = "number", Step = "number", UpdateRate = "number", MaxRows = "number", Lines = "number",
@@ -150,7 +152,7 @@ local function finishElement(tab, opts, element, frame, kind)
             end
         end
     end
-    if opts.Flag then
+    if type(opts.Flag) == "string" then
         local owner = Library.Flags[opts.Flag]
         if owner and owner ~= element and not owner._destroyed then
             Library._warn(('Flag "%s" is used by two elements (%s and %s). The newer one now owns it, so configs only save that one: give every element its own Flag.'):format(
@@ -271,7 +273,7 @@ local function finishElement(tab, opts, element, frame, kind)
                 table.remove(tab._items, index)
             end
         end
-        if opts.Flag and Library.Flags[opts.Flag] == element then
+        if type(opts.Flag) == "string" and Library.Flags[opts.Flag] == element then
             Library.Flags[opts.Flag] = nil
         end
         if window then

@@ -115,6 +115,7 @@ function Tab:ThemeManager(opts)
     if window._backdrop and opts.Dim ~= false then
         dim = menu:Toggle({
             Name = "Dim",
+            KeepOnClose = true,
             Default = window._backdropDim,
             Callback = function(value)
                 window:SetDim(value)
@@ -124,6 +125,7 @@ function Tab:ThemeManager(opts)
     if opts.Transparent ~= false then
         transparent = menu:Toggle({
             Name = "Transparent",
+            KeepOnClose = true,
             Default = window.Transparent == true,
             Callback = function(value)
                 window:SetTransparent(value)
@@ -159,6 +161,7 @@ function Tab:ThemeManager(opts)
     if opts.AdaptiveSize ~= false then
         adaptive = menu:Toggle({
             Name = "Adaptive Size",
+            KeepOnClose = true,
             Default = window:GetAdaptiveSize(),
             Callback = function(value)
                 window:SetAdaptiveSize(value)
@@ -168,6 +171,7 @@ function Tab:ThemeManager(opts)
     if opts.PerformanceMode ~= false then
         performance = menu:Toggle({
             Name = "Performance Mode",
+            KeepOnClose = true,
             Desc = "Fewer effects for low-end devices",
             Default = Library.PerformanceMode == true,
             Callback = function(value)
@@ -417,6 +421,11 @@ function Tab:ThemeManager(opts)
                     scheduled = true
                     task.delay(0.08, function()
                         scheduled = false
+                        -- The window may be gone by the time the debounce
+                        -- fires; a dead manager must not repaint the theme.
+                        if window._destroyed or picker._destroyed then
+                            return
+                        end
                         Library:SetTheme({ [key] = pending }, true)
                         presets:Set(nil, true)
                     end)
@@ -444,7 +453,9 @@ function Tab:ThemeManager(opts)
     -- would count as running features on the minimized island.
     if opts.Flag ~= false then
         local flag = type(opts.Flag) == "string" and opts.Flag or "__Theme"
-        local look = { _type = "Theme", _searchName = "Theme", _searchKey = "theme", _listeners = {} }
+        -- _window so Window:Destroy drops the flag with the window's others,
+        -- instead of leaving a dead manager's look registered for configs.
+        local look = { _type = "Theme", _searchName = "Theme", _searchKey = "theme", _listeners = {}, _window = window }
 
         function look:Get()
             local colors = {}

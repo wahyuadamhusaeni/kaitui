@@ -293,6 +293,10 @@ function Tab:ConfigManager(opts)
     })
     autoToggle = host:Toggle({
         Name = "Auto Load Config",
+        -- Manager controls keep their state on close even in a user groupbox,
+        -- where the host is not marked as a manager box: switching this off
+        -- during unload would read as the player clearing the autoload.
+        KeepOnClose = true,
         Desc = "Loads the selected config on launch",
         Callback = function(value)
             local picked = list:Get()
