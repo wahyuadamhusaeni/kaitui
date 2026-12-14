@@ -549,7 +549,12 @@ function Window:LoadTheme(name, instant)
     if Library.ThemePresets[name] then
         return Library:SetTheme(name, instant)
     end
-    local text = readText(themeFolder(self) .. "/" .. tostring(name) .. ".json")
+    -- The name becomes a file path, so it gets the same validation SaveTheme
+    -- applies; without it "../../x" would read outside the themes folder.
+    if not validConfigName(name) then
+        return false, "invalid theme name"
+    end
+    local text = readText(themeFolder(self) .. "/" .. name .. ".json")
     if not text then
         return false, "no theme named " .. tostring(name)
     end
@@ -580,7 +585,12 @@ function Window:DeleteTheme(name)
     if not fileApiAvailable() or type(delfile) ~= "function" then
         return false, "file API unavailable"
     end
-    local path = themeFolder(self) .. "/" .. tostring(name) .. ".json"
+    -- Same path validation as SaveTheme: a name with separators must never
+    -- reach delfile, or it deletes JSON files outside the themes folder.
+    if not validConfigName(name) then
+        return false, "invalid theme name"
+    end
+    local path = themeFolder(self) .. "/" .. name .. ".json"
     if not isfile(path) then
         return false, "no theme named " .. tostring(name)
     end
@@ -643,7 +653,7 @@ function Window:SetDefaultTheme(name)
     end
     -- A name that matches nothing would be written happily and then fail
     -- silently on every launch; refuse it like SaveTheme refuses bad names.
-    if not Library.ThemePresets[name] and not isfile(themeFolder(self) .. "/" .. name .. ".json") then
+    if not Library.ThemePresets[name] and not (validConfigName(name) and isfile(themeFolder(self) .. "/" .. name .. ".json")) then
         return false, "no theme named " .. name
     end
     return pcall(writefile, path, name)
