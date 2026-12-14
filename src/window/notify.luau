@@ -62,7 +62,7 @@ function Window:Notify(opts)
     padding(inner, 16, 16, 14, 24)
 
     local leftOffset = 0
-    if thumbnail ~= nil then
+    if thumbnail then
         local thumb = create("ImageLabel", {
             Size = UDim2.fromOffset(40, 40),
             BackgroundColor3 = Theme.Surface2,
@@ -308,7 +308,9 @@ function Window:Notify(opts)
     end
 
     table.insert(self._toasts, dismiss)
-    while #self._toasts > self.MaxNotifications do
+    -- Max(..., 0) again here: the field is public, and a negative cap set
+    -- after creation would remove past the end of the list and call nil.
+    while #self._toasts > math.max(tonumber(self.MaxNotifications) or 4, 0) do
         local oldest = table.remove(self._toasts, 1)
         oldest()
     end

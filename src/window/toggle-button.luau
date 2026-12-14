@@ -202,7 +202,9 @@ end
 -- toggle button back inside it; on touch it may be the only way to restore the window.
 function Window:_clampFloatingButtons()
     local viewport = self.Gui.AbsoluteSize
-    for _, button in ipairs({ self.OpenButton, self.ToggleButton }) do
+    -- or false: ipairs stops at the first nil, and OpenButton is nil in the
+    -- default setup, which would skip clamping the toggle button entirely.
+    for _, button in ipairs({ self.OpenButton or false, self.ToggleButton or false }) do
         if button and button.Parent and button.AnchorPoint == Vector2.zero then
             local position = button.AbsolutePosition - self.Gui.AbsolutePosition
             button.Position = UDim2.fromOffset(

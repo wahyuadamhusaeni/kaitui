@@ -49,8 +49,15 @@ function Window:_resolveBackground(source)
             ext = "png"
         end
         local key = (clean:gsub("^https?://", ""):gsub("[^%w]", "_")):sub(-60)
+        -- Hash the whole source, query included: cache-busting URLs like
+        -- bg.png?v=1 and bg.png?v=2 share the clean path and length, and
+        -- must not serve each other's cached file forever.
+        local hash = 5381
+        for index = 1, #source do
+            hash = (hash * 33 + string.byte(source, index)) % 4294967296
+        end
         local folder = self:_backgroundFolder() .. "/cache"
-        local path = folder .. "/" .. key .. "_" .. #source .. "." .. ext
+        local path = folder .. "/" .. key .. "_" .. string.format("%08x", hash) .. "." .. ext
         if not isfile(path) then
             local ok, body = pcall(function()
                 local request = (syn and syn.request) or http_request or request

@@ -1,8 +1,13 @@
 function Window:Dialog(opts)
     opts = normalize(opts, { Text = "Content", Message = "Content" })
     -- A dialog replaced by another counts as cancelled, so a script waiting on it hears back.
-    if self._dialog then
-        (self._dialog.Cancel or self._dialog.Close)()
+    -- Loop, with the slot cleared first: an OnCancel that opens a dialog of
+    -- its own (a retry chain) must be replaced too, not orphaned on screen
+    -- when this dialog takes the slot.
+    while self._dialog do
+        local previous = self._dialog
+        self._dialog = nil
+        ;(previous.Cancel or previous.Close)()
     end
     local WIDTH = 300
     local PAD = 18

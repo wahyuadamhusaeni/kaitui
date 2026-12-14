@@ -134,6 +134,12 @@ function Library.Window(_, opts)
                 list = table.clone(list)
             end
             for _, handler in ipairs(list) do
+                -- A handler that destroys the window (an unload keybind)
+                -- ends the dispatch: later handlers must not act on, or
+                -- switch features back on in, a window that is gone.
+                if self._destroyed then
+                    break
+                end
                 handler(...)
             end
         end
@@ -142,6 +148,9 @@ function Library.Window(_, opts)
     table.insert(self._connections, RunService.RenderStepped:Connect(function(deltaTime)
         renderDispatch(deltaTime)
         for _, step in ipairs(self._frameSteps) do
+            if self._destroyed then
+                break
+            end
             step(deltaTime)
         end
     end))
@@ -490,7 +499,9 @@ function Library.Window(_, opts)
     self.NotifyHolder = notifyHolder
     self._notifyOrder = 0
     self._toasts = {}
-    self.MaxNotifications = opts.MaxNotifications or 4
+    -- Clamped at zero: a negative cap would make the eviction loop in
+    -- Notify remove past the end of the toast list and call nil.
+    self.MaxNotifications = math.max(math.floor(tonumber(opts.MaxNotifications) or 4), 0)
 
     -- The control list is rebuilt (a full body scan) on the next press after
     -- something new appears. Effects (ripples, marked Fx) and layout/style
@@ -519,7 +530,7 @@ function Library.Window(_, opts)
     -- The window's exact size rides along in configs as a hidden flag.
     if opts.SaveSize ~= false then
         local window = self
-        local sizeFlag = { _type = "WindowSize", _listeners = {} }
+        local sizeFlag = { _type = "WindowSize", _listeners = {}, _window = self }
         function sizeFlag:Get()
             local current = window:GetSize()
             return { Width = current.X, Height = current.Y }

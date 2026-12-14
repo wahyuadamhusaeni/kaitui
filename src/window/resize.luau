@@ -180,7 +180,9 @@ function Window:SetSize(size, instant)
         return
     end
     local minSize = self._minSize or Vector2.zero
-    local maxSize = self.MaxSize or Vector2.new(math.huge, math.huge)
+    -- Max(minSize) like the grip's clampSize: a MaxSize lowered under
+    -- MinSize must not make math.clamp throw.
+    local maxSize = (self.MaxSize or Vector2.new(math.huge, math.huge)):Max(minSize)
     size = Vector2.new(
         math.floor(math.clamp(size.X, minSize.X, maxSize.X) + 0.5),
         math.floor(math.clamp(size.Y, minSize.Y, maxSize.Y) + 0.5)

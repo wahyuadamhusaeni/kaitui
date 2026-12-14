@@ -204,7 +204,17 @@ function Window:_showTooltip(element, touch)
     local value = element._tooltip
     local text, titleText, iconName
     if type(value) == "table" then
-        text, titleText, iconName = value.Text or value.Content or value.Desc, value.Title or value.Name, value.Icon
+        -- false hides a field, as everywhere else in the library; it must
+        -- not render an empty title row or icon slot.
+        text = value.Text or value.Content or value.Desc
+        titleText = value.Title or value.Name
+        iconName = value.Icon or nil
+        if text == false then
+            text = nil
+        end
+        if titleText == false then
+            titleText = nil
+        end
     elseif value ~= nil and value ~= false then
         text = tostring(value)
     end

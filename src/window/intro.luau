@@ -150,13 +150,16 @@ function Window:_playIntro(morph)
 end
 
 function Window:_showLoader(opts)
-    local duration = opts.LoadingDuration or 1.6
+    -- The nested Loading table reaches here after option validation, so a
+    -- wrong-typed Duration or Steps is converted or ignored like any other
+    -- option instead of throwing mid-CreateWindow.
+    local duration = tonumber(opts.LoadingDuration) or 1.6
     local gui = self.Gui
     -- A compact card: logo, title and subtitle on top, a checklist of the
     -- loading steps under a hairline, and a thin progress line along the
     -- bottom edge. Everything but the prompt cards lives in one canvas group
     -- so it can fade as a unit.
-    local steps = opts.LoadingSteps or { "Preparing interface", "Loading icons", "Almost there" }
+    local steps = type(opts.LoadingSteps) == "table" and opts.LoadingSteps or { "Preparing interface", "Loading icons", "Almost there" }
     local WIDTH, PAD, STEP = 340, 22, 24
     local listTop = 80
     local height = listTop + #steps * STEP + 18

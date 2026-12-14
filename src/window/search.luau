@@ -394,6 +394,7 @@ function Window:_buildSearch(content)
     local selected = 1
     local open = false
     local generation = 0
+    local typedGeneration, updatePending = 0, false
     local shownSize = Vector2.new(300, 0)
     local stopFollowing = nil
     local closeResults
@@ -463,6 +464,11 @@ function Window:_buildSearch(content)
                 stopFollowing = self:_listen("Render", place)
             end
         else
+            -- Closing cancels a pending typed update, or the debounce would
+            -- reopen the results a moment after Escape, an outside click
+            -- or a minimize closed them.
+            typedGeneration += 1
+            updatePending = false
             if self._closePopup == closeResults then
                 self._closePopup = nil
             end
@@ -651,7 +657,6 @@ function Window:_buildSearch(content)
     end)
     -- Results rebuild a few dozen rows, so fast typing waits for a short pause;
     -- clearing the box still closes the list right away.
-    local typedGeneration, updatePending = 0, false
     box.FocusLost:Connect(function(enterPressed)
         tween(fieldStroke, { Color = Theme.Stroke }, 0.2)
         tween(field, { BackgroundTransparency = 0.2 }, 0.2)

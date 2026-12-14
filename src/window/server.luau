@@ -13,6 +13,12 @@ function Window:_teleport(title, attempts)
     local function finish()
         if connection then
             connection:Disconnect()
+            -- Out of the window's list too, or every teleport leaves a dead
+            -- connection entry behind for the window's whole life.
+            local at = table.find(self._connections, connection)
+            if at then
+                table.remove(self._connections, at)
+            end
             connection = nil
         end
     end
