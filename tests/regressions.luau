@@ -96,10 +96,13 @@ end)
 check("autoload can be retried after being set", function()
     local ok, err = Window:LoadAutoload()
     assert(ok == false and err == "no autoload config", "an early LoadAutoload spent the one shot")
-    assert(Window:SaveConfig("Auto") == true, "test config could not be saved")
+    -- A failed load (the file is missing) does not spend it either.
     Window:SetAutoload("Auto")
     local ok2 = Window:LoadAutoload()
-    assert(ok2 == true, "autoload set after an early call never ran")
+    assert(ok2 == false, "autoload of a missing config reported success")
+    assert(Window:SaveConfig("Auto") == true, "test config could not be saved")
+    local ok3 = Window:LoadAutoload()
+    assert(ok3 == true, "autoload set after an early call never ran")
 end)
 
 check("preset switch resets tone colours", function()
@@ -153,4 +156,67 @@ check("SetProgress on a dismissed toast does nothing", function()
     toast:SetProgress(0.5)
     toast:SetContent("still fine")
     toast:SetTitle("still fine")
+end)
+
+check("dropdown Set with the same value does not call back", function()
+    local calls = 0
+    local control = Tab:CreateDropdown({
+        Name = "Same value",
+        Options = { "A", "B" },
+        Default = "A",
+        Callback = function()
+            calls += 1
+        end,
+    })
+    control:Set("A")
+    assert(calls == 0, "setting the held value fired the callback")
+    control:Set("B")
+    control:Set("B")
+    assert(calls == 1, "a real change should call back exactly once")
+    control:Destroy()
+    -- A destroyed dropdown has no popup to open; this must stay inert.
+    control:SetOpen(true)
+end)
+
+check("segmented Set(nil) drops the pending value", function()
+    local control = Tab:CreateSegmented({ Name = "Pending cleared", Options = { "A", "B" } })
+    control:Set("C")
+    control:Set(nil)
+    control:SetOptions({ "A", "B", "C" })
+    assert(control:Get() == "A", "a cleared pending value was picked anyway")
+    control:Destroy()
+end)
+
+check("numeric input accepts kg per second", function()
+    local input = Tab:CreateInput({ Name = "Rate", Numeric = true, Default = "1" })
+    input:Set("10kg/s")
+    assert(input:Get() == 10, "10kg/s was rejected")
+    input:Destroy()
+end)
+
+check("SetSize survives a MaxSize below MinSize", function()
+    Window.MaxSize = Vector2.new(400, 300)
+    Window:SetSize(Vector2.new(600, 400), true)
+    Window.MaxSize = nil
+    Window:SetSize(Vector2.new(760, 520), true)
+end)
+
+check("negative MaxNotifications does not error", function()
+    Window.MaxNotifications = -1
+    Window:Notify({ Title = "Cap", Content = "x", Duration = 1 })
+    Window.MaxNotifications = 4
+end)
+
+check("theme names cannot escape the themes folder", function()
+    writefile(Window.ConfigFolder .. "/Outside.json", "{}")
+    local ok = Window:DeleteTheme("../Outside")
+    assert(ok == false, "DeleteTheme accepted a path")
+    assert(isfile(Window.ConfigFolder .. "/Outside.json"), "DeleteTheme deleted outside the themes folder")
+    delfile(Window.ConfigFolder .. "/Outside.json")
+    assert(Window:LoadTheme("../Outside") == false, "LoadTheme accepted a path")
+end)
+
+check("theme manager Flag = false registers no flag", function()
+    Tab:CreateThemeManager({ Flag = false })
+    assert(KaitUI.Flags.__Theme == nil, "Flag = false still registered __Theme")
 end)
