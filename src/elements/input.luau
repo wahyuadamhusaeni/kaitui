@@ -1,6 +1,7 @@
 function Library._parseAmount(text)
     text = string.lower(tostring(text)):gsub("[%s,_%$]", "")
-    text = text:gsub("kg$", ""):gsub("/s$", "")
+    -- /s first, so "10kg/s" loses both units like "10kg" and "10/s" do.
+    text = text:gsub("/s$", ""):gsub("kg$", "")
     local number = tonumber(text)
     -- tonumber accepts "nan" and "inf"; neither is an amount.
     if number ~= nil and (number ~= number or math.abs(number) == math.huge) then

@@ -207,7 +207,16 @@ function Tab:Graph(opts)
             high = high or (dataHigh + room)
         end
         if low > high then
-            low, high = high, low
+            -- A fixed end stays fixed: data outside it widens the other
+            -- end instead of swapping the fixed value away. Only two
+            -- fixed ends given the wrong way round swap.
+            if fixedMin ~= nil and fixedMax == nil then
+                high = low + 1
+            elseif fixedMax ~= nil and fixedMin == nil then
+                low = high - 1
+            else
+                low, high = high, low
+            end
         end
         if high - low < 1e-9 then
             low, high = low - 1, high + 1

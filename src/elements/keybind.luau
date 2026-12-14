@@ -101,8 +101,9 @@ function Tab:Keybind(opts)
             end
             return
         end
-        -- Disabled (directly or by DependsOn) blocks the key as well as clicks.
-        if self_.Disabled or self_._dependDisabled then
+        -- Disabled or hidden (directly or by DependsOn, whose default mode
+        -- is Hide) blocks the key as well as clicks.
+        if self_.Disabled or self_._dependDisabled or self_._dependHidden then
             return
         end
         -- A press that another keybind is capturing as its new key isn't a use of this one.
@@ -120,7 +121,7 @@ function Tab:Keybind(opts)
             -- unless the toggle is locked by SetDisabled or DependsOn.
             local linked = self_.Linked
             if type(linked) == "table" and not linked._destroyed and type(linked.Set) == "function"
-                and not linked.Disabled and not linked._dependDisabled then
+                and not linked.Disabled and not linked._dependDisabled and not linked._dependHidden then
                 task.spawn(pcall, linked.Set, linked, not linked.Value)
             end
             safeCall(opts.Callback, input.KeyCode)
