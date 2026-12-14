@@ -6,6 +6,20 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-14
+
+### Fixed
+
+- Theme names are validated in `LoadTheme`, `DeleteTheme` and `SetDefaultTheme` like they already were in `SaveTheme`, so a name with path separators can no longer read or delete JSON files outside the themes folder.
+- Manager toggles (Auto Load Config, Dim, Transparent, Adaptive Size, Performance Mode) keep their state when the window closes even when the manager lives in a user groupbox, instead of being switched off during unload and clearing the autoload or Performance Mode. `ThemeManager({ Flag = false })` now really leaves the theme out of configs, and the hidden `__Theme` and `__WindowSize` flags are dropped with their window instead of staying registered for the next one.
+- Destroy and unload safety: a PlayerPicker disconnects from `Players` once its window is destroyed instead of rebuilding and calling back from a dead window on every join and leave; `Dropdown:SetOpen(true)` on a destroyed, hidden or disabled dropdown does nothing instead of erroring or floating the popup; a Status `Update` that yields no longer renders after the element was destroyed meanwhile; stepper, segmented, slider and table no longer tween after a callback destroyed their own element; input and render dispatch stops when a handler destroys the window; the theme manager colour picker debounce does nothing after the window is gone; teleport attempts remove their connection entry instead of leaving a dead one per attempt.
+- The search results no longer reopen a moment after Escape, an outside click or a minimize closed them, when a typed update was still debouncing. A dialog whose `OnCancel` opens another dialog is replaced cleanly instead of orphaning the new one on screen. The floating toggle button is clamped back on screen after a resize or rotation in the default setup, where it was previously skipped.
+- `SetSize` no longer throws when `MaxSize` was lowered below `MinSize`, a negative `MaxNotifications` no longer errors inside `Notify`, and wrong-typed nested `Loading` options (`Duration`, `Steps`) are converted or ignored instead of throwing halfway through `CreateWindow`. When parenting into CoreGui is refused, the window now falls back to PlayerGui as documented.
+- Configs: a failed autoload (missing or broken file) no longer spends the one shot, so fixing the file and calling `LoadAutoload` again works; `SaveConfig` refreshes an open config manager like load, delete, rename and import already did.
+- Elements: `Dropdown:Set` with the value it already holds no longer fires the callback, matching Toggle and ColorPicker; a Segmented pending value is dropped by a manual pick or `Set(nil)` instead of overriding the player later, and configs save the pending value; a keybind hidden by `DependsOn` (the default Hide mode) no longer fires or flips its linked toggle; a Graph with one fixed end keeps that end fixed when the data sits outside it; numeric inputs accept `10kg/s`; table cells format very large whole numbers without overflowing into negative values; a StatusList with an erroring `Update` warns once instead of flooding.
+- Web background cache files are keyed by a hash of the whole URL, so cache-busting URLs such as `bg.png?v=2` no longer serve the previous version's cached image. Tooltip and notification fields set to `false` hide instead of rendering empty slots.
+- The README now matches the table behaviour: `AddRow`, `UpdateRow` and `RemoveRow` do run `OnChanged`.
+
 ## [1.0.2] - 2026-12-07
 
 ### Fixed
