@@ -1501,7 +1501,7 @@ New rows come from `NewRow` (a table, or a function returning one), else from ea
 | `Columns[i].Type` | string | — | `"Text"`, `"Number"`, `"Toggle"` or `"Dropdown"`. |
 | `Columns[i].Options` / `Min` / `Max` / `Integer` / `Default` / `Placeholder` | — | — | Per-type settings as above. |
 | `Columns[i].Searchable` / `SearchAfter` / `SearchPlaceholder` / `MaxRows` | boolean / number / string / number | — / — / `"Search"` (`"Search N options"` on long lists) / `6` | Dropdown cells: a search box at the top of the list (`Searchable = true`, or once there are more than `SearchAfter` options) that filters as you type; Enter picks the first match. `MaxRows` is how many options show before the list scrolls. |
-| `OnChanged` | function | — | `function(rows)` after the player edits, adds or removes a row, and after `SetRows` unless it's called with `silent = true`. `AddRow`, `UpdateRow` and `RemoveRow` from a script don't run it. |
+| `OnChanged` | function | — | `function(rows)` after the player edits, adds or removes a row, after `SetRows` unless it's called with `silent = true`, and after `AddRow`, `UpdateRow` and `RemoveRow` from a script. |
 | `NewRow` | table \| function | — | The row the Add button inserts. |
 | `AllowAdd` / `AllowRemove` | boolean | `true` | The Add row button under the table, and the remove column at the end of each row. |
 | `AddText` | string | `"Add row"` | Text on the Add button. |
