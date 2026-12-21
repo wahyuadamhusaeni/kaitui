@@ -6,7 +6,7 @@
 
 By KAKAIT · based on [Airflow UI](https://github.com/PookiePepelsss/Airflow-UI) by PookiePepelsss.
 
-Windows, tabs, sub tabs, collapsible groupboxes and eighteen elements, all with lucide icons, plus configs, weather backdrops and a Dynamic Island minimize.
+Windows, tabs, sub tabs, collapsible groupboxes and twenty-four elements, all with lucide icons, plus configs, weather backdrops and a Dynamic Island minimize.
 
 ![Luau](https://img.shields.io/badge/Luau-00A2FF?style=flat-square&logo=lua&logoColor=white)
 ![Roblox](https://img.shields.io/badge/Roblox-executor-E2231A?style=flat-square&logo=roblox&logoColor=white)
@@ -44,7 +44,7 @@ Settings:CreateConfigManager({ Side = "Left" })
 Settings:CreateThemeManager({ Side = "Right" })
 ```
 
-[`examples/demo.luau`](examples/demo.luau) is a full showcase of every element. The library itself is written in [`src/`](src) and built into one minified file, `dist/KaitUI.luau` (see [Development](#development)).
+[`examples/demo.luau`](examples/demo.luau) is a full showcase of the elements. The library itself is written in [`src/`](src) and built into one minified file, `dist/KaitUI.luau` (see [Development](#development)).
 
 ### Highlights
 
@@ -1810,7 +1810,7 @@ print(KaitUI.Flags.AutoSprint:Get())
 KaitUI.Flags.WalkSpeed:Set(50)
 ```
 
-Toggles, sliders, steppers, dropdowns, inputs, keybinds and colour pickers created with a `Flag` are stored on `KaitUI.Flags`. Flags are also what configs save.
+Toggles, sliders, steppers, segmented pickers, dropdowns, player pickers, order lists, inputs, textareas, keybinds, colour pickers and tables created with a `Flag` are stored on `KaitUI.Flags`. Flags are also what configs save.
 
 ---
 
@@ -2078,6 +2078,6 @@ node build.js --check     # exits with an error if the built file is out of date
 node tests/run.js         # runs the library for real, headless (see below)
 ```
 
-`node tests/run.js` runs `examples/demo.luau`, `tests/quickstart.luau` and `tests/misuse.luau` with the library in the [luau CLI](https://github.com/luau-lang/luau/releases) (on `PATH` as `luau`, or set `LUAU` to its path), against a mock of the Roblox client API in `tests/mock.luau`. `tests/scenario.luau` then uses the window like a player, with a mouse and again as a touch device: every tab and sub tab, minimize and restore, the hide key, every button, every text box, every element's `SetVisible` / `SetDisabled` / `SetTooltip`, flags, configs, themes, Performance Mode, overlays, notifications and the close button. Any error or warning fails the run. `tests/misuse.luau` feeds every constructor and handle wrong types, missing options and common scripting mistakes: nothing may error, and its warnings (listed with `--warnings`) are the messages scripters will see. Run it before every push.
+`node tests/run.js` runs `examples/demo.luau`, `tests/quickstart.luau`, `tests/regressions.luau` and `tests/misuse.luau` with the library in the [luau CLI](https://github.com/luau-lang/luau/releases) (on `PATH` as `luau`, or set `LUAU` to its path), against a mock of the Roblox client API in `tests/mock.luau`. `tests/scenario.luau` then uses the window like a player, with mouse input and again with touch flags set: every tab and sub tab, minimize and restore, the hide key, every button, every text box, every element's `SetVisible` / `SetDisabled` / `SetTooltip`, flags, configs, themes, Performance Mode, overlays, notifications and the close button. Any error fails the run, and so does any warning outside the misuse test. `tests/misuse.luau` feeds constructors and handles wrong types, missing options and common scripting mistakes: nothing may error, and its warnings are the messages scripters will see. Run it before every push.
 
 All modules are joined into one function and share its scope, so a module can only use locals declared in modules above it, and the whole library stays under the Luau limit of 200 locals per function (189 are in use). Don't edit `dist/KaitUI.luau` directly; it is overwritten on every build. Rebuild and commit it together with your `src/` changes, since the loadstring URL serves it straight from the repo.
