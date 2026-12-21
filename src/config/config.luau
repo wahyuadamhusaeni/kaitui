@@ -20,8 +20,11 @@ local function ensureFolder(folder)
     local path = ""
     for segment in tostring(folder):gmatch("[^/\\]+") do
         path = path == "" and segment or path .. "/" .. segment
-        if not isfolder(path) then
-            makefolder(path)
+        -- A file sitting where a folder should be makes makefolder throw;
+        -- the write after this is already pcall'd and reports the error.
+        local ok, exists = pcall(isfolder, path)
+        if not ok or not exists then
+            pcall(makefolder, path)
         end
     end
 end
@@ -490,6 +493,10 @@ end
 function Window:ClearWorkspace()
     local ok = wipeFolder(self.ConfigFolder)
     self.LoadedConfig = nil
+    -- Pending values came from a config in the wiped folder, and a fresh
+    -- autoload set after the wipe must be allowed to run.
+    self._pendingFlags = {}
+    self._autoloaded = false
     for _, handler in ipairs(self._workspaceListeners or {}) do
         safeCall(handler)
     end
@@ -618,7 +625,15 @@ end
 
 function Window:GetAutoload(scope)
     -- The current mode's file only: a leftover file from the other mode doesn't count.
-    return readText(autoloadPath(self, scope or self:GetAutoloadMode()))
+    local name = readText(autoloadPath(self, scope or self:GetAutoloadMode()))
+    if type(name) == "string" then
+        -- A hand-edited file can carry stray whitespace or a trailing newline.
+        name = name:match("^%s*(.-)%s*$")
+        if name == "" then
+            return nil
+        end
+    end
+    return name
 end
 
 function Window:SetAutoload(name, scope)
@@ -626,6 +641,9 @@ function Window:SetAutoload(name, scope)
         return false, "file API unavailable"
     end
     scope = scope or self:GetAutoloadMode()
+    if type(name) == "string" then
+        name = name:match("^%s*(.-)%s*$")
+    end
     local ok, err = true, nil
     if name == nil or name == "" then
         removeFile(autoloadPath(self, scope))
@@ -650,7 +668,7 @@ function Window:_retargetAutoload(name, newName)
         return
     end
     for _, scope in ipairs({ "Global", "Account" }) do
-        if readText(autoloadPath(self, scope)) == name then
+        if self:GetAutoload(scope) == name then
             if newName then
                 pcall(writefile, autoloadPath(self, scope), newName)
             else
@@ -675,6 +693,8 @@ function Window:SetAutoloadMode(mode)
     if current then
         return self:SetAutoload(current, mode)
     end
+    -- Nothing to move: a leftover file in the new mode must not wake up.
+    removeFile(autoloadPath(self, mode))
     self:_configChanged()
     return true
 end

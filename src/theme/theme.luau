@@ -609,8 +609,12 @@ function Window:ListThemes()
     if type(listfiles) ~= "function" or type(isfolder) ~= "function" or not isfolder(themeFolder(self)) then
         return names
     end
-    for _, path in ipairs(listfiles(themeFolder(self))) do
-        local name = path:match("([^/\\]+)%.json$")
+    local ok, paths = pcall(listfiles, themeFolder(self))
+    if not ok or type(paths) ~= "table" then
+        return names
+    end
+    for _, path in ipairs(paths) do
+        local name = type(path) == "string" and path:match("([^/\\]+)%.json$") or nil
         if name then
             table.insert(names, name)
         end
