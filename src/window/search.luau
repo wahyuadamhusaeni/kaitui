@@ -165,20 +165,34 @@ function Window:_flash(frame, radius)
     tween(runner, { Rotation = 540 }, 2.2, Enum.EasingStyle.Quad)
     task.spawn(function()
         task.wait(0.75)
+        -- A re-flash or a destroy meanwhile removed these already.
+        if not wash.Parent then
+            return
+        end
         -- One softer breath, then fade out.
         tween(wash, { BackgroundTransparency = 0.9 }, 0.35, Enum.EasingStyle.Sine)
         tween(haloStroke, { Thickness = glowWidth / 2, Transparency = 0.85 }, 0.35, Enum.EasingStyle.Sine)
         task.wait(0.35)
+        if not wash.Parent then
+            return
+        end
         tween(wash, { BackgroundTransparency = 0.84 }, 0.3, Enum.EasingStyle.Sine)
         tween(haloStroke, { Thickness = glowWidth * 0.85, Transparency = 0.76 }, 0.3, Enum.EasingStyle.Sine)
         task.wait(0.4)
+        if not wash.Parent then
+            return
+        end
         tween(wash, { BackgroundTransparency = 1 }, 0.55, Enum.EasingStyle.Quad)
         tween(ring, { Transparency = 1 }, 0.65, Enum.EasingStyle.Quad)
         tween(haloStroke, { Thickness = glowWidth, Transparency = 1 }, 0.65, Enum.EasingStyle.Quad)
         task.wait(0.7)
-        wash:Destroy()
-        halo:Destroy()
-        if pop then
+        if wash.Parent then
+            wash:Destroy()
+        end
+        if halo.Parent then
+            halo:Destroy()
+        end
+        if pop and pop.Parent then
             pop:Destroy()
         end
     end)

@@ -1012,7 +1012,7 @@ function Window:_buildMiniBar()
     function self:_refreshMini()
         local count = 0
         for _, element in pairs(Library.Flags) do
-            if element._type == "Toggle" and element.Value == true then
+            if element._window == self and element._type == "Toggle" and element.Value == true then
                 count += 1
             end
         end
@@ -1035,7 +1035,7 @@ function Window:_buildMiniBar()
         bigCount.Text = tostring(count)
         local names = {}
         for _, element in pairs(Library.Flags) do
-            if element._type == "Toggle" and element.Value == true and element._searchName ~= "" then
+            if element._window == self and element._type == "Toggle" and element.Value == true and element._searchName ~= "" then
                 table.insert(names, element._searchName)
             end
         end

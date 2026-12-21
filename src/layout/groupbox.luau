@@ -288,7 +288,8 @@ function Tab:Groupbox(opts, icon)
     -- It lands above the first button (usually Unload), or at the end.
     if type(group.Name) == "string" and string.lower(group.Name:match("^%s*(.-)%s*$")) == "menu" then
         task.defer(function()
-            if window._destroyed or window._minimizeOnStartToggle or not box.Parent then
+            local cached = window._minimizeOnStartToggle
+            if window._destroyed or (cached and not cached._destroyed) or not box.Parent then
                 return
             end
             local toggle = group:CreateMinimizeOnStart()
@@ -999,8 +1000,9 @@ end
 function Tab:CreateMinimizeOnStart(opts)
     opts = opts or {}
     local window = self.Window
-    if window._minimizeOnStartToggle then
-        return window._minimizeOnStartToggle
+    local cached = window._minimizeOnStartToggle
+    if cached and not cached._destroyed then
+        return cached
     end
     window._minimizeOnStartToggle = self:CreateToggle({
         Name = opts.Name or "Minimize UI on Start",
