@@ -212,8 +212,11 @@ function Tab:ColorPicker(opts)
     end
 
     local function commit(duration, silent)
+        local before = self_.Value
         render(duration)
-        if not silent then
+        -- Dragging against a clamped edge re-commits the held colour;
+        -- that is not a change, as Set already treats it.
+        if not silent and self_.Value ~= before then
             safeCall(opts.Callback, self_.Value)
         end
     end

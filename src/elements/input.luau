@@ -138,7 +138,9 @@ function Tab:Input(opts)
 
     return finishElement(self, opts, {
         Set = function(_, newValue, silent)
-            local before = box.Text
+            -- Compare with the committed text, not the box: text typed but
+            -- not yet committed is still a change Set must report.
+            local before = lastText
             box.Text = tostring(newValue == nil and "" or newValue)
             if opts.Numeric then
                 local number = Library._parseAmount(box.Text)
