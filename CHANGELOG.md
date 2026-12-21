@@ -6,6 +6,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-21
+
+### Fixed
+
+- Configs and themes: creating folders no longer throws when a file sits where a folder should be, so `SaveConfig` and `SaveTheme` keep their `ok, err` contract; `ClearWorkspace` also drops pending flag values and lets a fresh autoload run; autoload names are trimmed when written and read, and switching autoload mode with nothing to move no longer wakes a leftover file in the new mode; `ListThemes` survives a failing `listfiles` like `ListConfigs` already did.
+- Elements: an Input `Set` with the text the player typed but has not committed yet now reports the change instead of swallowing it; a Log follows new lines at any UI scale and a NaN `MaxEntries` no longer disables its cap; a Progress with a NaN `Default` starts at zero; the table cell picker closes on `AddRow`, `Sort` and `SetSearch` instead of floating over another row, and NaN row positions and `MaxRows` are ignored; a dropdown whose options shrink below `SearchAfter` drops its old search filter, and its marquee stops when Performance Mode is switched on; Section and Divider take `Tooltip`, `Disabled` and `DependsOn` like every other element; dragging a colour picker against a clamped edge no longer re-fires the callback with the same colour; a pinned Badge keeps its tone colour on the island; renaming a status, table, log, image or textarea updates the name window search finds; the order list auto-scroll zones no longer overlap on a one-row list.
+- Window and groupboxes: the minimize island counts only its own window's toggles; a destroyed "Minimize UI on Start" toggle no longer blocks creating a new one; the search flash stops tweening after a re-flash or destroy removed it.
+- Guards: a keybind rejects EnumItems from other enums and `KeyCode.Unknown`; NaN slider and stepper increments, ranges and bounds fall back instead of poisoning the value.
+- The README and `llms.txt` now count twenty-four elements, list every flagged element type, and describe the test runner as it is.
+
 ## [1.0.3] - 2026-12-14
 
 ### Fixed
