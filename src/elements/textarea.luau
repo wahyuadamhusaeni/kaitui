@@ -267,9 +267,12 @@ function Tab:Textarea(opts)
     end
 
     function handle:SetTitle(text)
+        text = tostring(text or "")
         if title then
-            title.Text = tostring(text)
+            title.Text = text
         end
+        handle._searchName = text
+        handle._searchKey = string.lower(text)
     end
 
     function handle:Focus()

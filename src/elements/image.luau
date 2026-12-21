@@ -196,9 +196,12 @@ function Tab:Image(opts)
     end
 
     function handle:SetTitle(text)
+        text = tostring(text or "")
         if parts.Title then
-            parts.Title.Text = tostring(text)
+            parts.Title.Text = text
         end
+        handle._searchName = text
+        handle._searchKey = string.lower(text)
     end
 
     if opts.Image ~= nil then

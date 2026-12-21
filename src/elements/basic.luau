@@ -12,7 +12,8 @@ function Tab:_nextOrder()
 end
 
 function Tab:Section(text)
-    local visible = not (type(text) == "table" and text.Visible == false)
+    local shared = type(text) == "table" and text or {}
+    local visible = shared.Visible ~= false
     if type(text) == "table" then
         text = text.Name or text.Title or ""
     end
@@ -48,7 +49,14 @@ function Tab:Section(text)
     end
     text_:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRule)
     task.defer(fitRule)
-    return finishElement(self, { Visible = visible }, {
+    return finishElement(self, {
+        Name = text,
+        Visible = visible,
+        Disabled = shared.Disabled,
+        DependsOn = shared.DependsOn,
+        DependsMode = shared.DependsMode,
+        Tooltip = shared.Tooltip,
+    }, {
         Set = function(_, value)
             text_.Text = string.upper(tostring(value == nil and "" or value))
         end,
@@ -98,9 +106,17 @@ function Tab:Divider(opts)
         end
         text_:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRules)
         task.defer(fitRules)
-        return finishElement(self, { Visible = not (type(opts) == "table" and opts.Visible == false) }, {
+        local shared = type(opts) == "table" and opts or {}
+        return finishElement(self, {
+            Name = caption,
+            Visible = shared.Visible ~= false,
+            Disabled = shared.Disabled,
+            DependsOn = shared.DependsOn,
+            DependsMode = shared.DependsMode,
+            Tooltip = shared.Tooltip,
+        }, {
             Set = function(_, value)
-                text_.Text = tostring(value)
+                text_.Text = tostring(value == nil and "" or value)
             end,
         }, holder, "Divider")
     end
@@ -122,7 +138,15 @@ function Tab:Divider(opts)
             Parent = line,
         })
     end
-    return finishElement(self, { Visible = not (type(opts) == "table" and opts.Visible == false) }, {}, line, "Divider")
+    local shared = type(opts) == "table" and opts or {}
+    return finishElement(self, {
+        Name = shared.Name or shared.Title,
+        Visible = shared.Visible ~= false,
+        Disabled = shared.Disabled,
+        DependsOn = shared.DependsOn,
+        DependsMode = shared.DependsMode,
+        Tooltip = shared.Tooltip,
+    }, {}, line, "Divider")
 end
 
 function Tab:Label(opts)

@@ -293,7 +293,9 @@ function Tab:Status(opts)
         render(true)
     end
     function handle:SetName(name)
-        handle.Name = tostring(name)
+        handle.Name = tostring(name or "")
+        handle._searchName = handle.Name
+        handle._searchKey = string.lower(handle.Name)
         render(false)
     end
     function handle:Text()
@@ -301,10 +303,14 @@ function Tab:Status(opts)
     end
     -- The value's resting colour, for the copy pinned on the minimized island.
     function handle._shownColor()
+        -- Color does not apply to a Badge, so its island copy keeps the tone.
+        if style == "Badge" then
+            return toneColor(handle.Tone)
+        end
         if handle.Color ~= nil then
             return Library._color(handle.Color) or Theme.Text
         end
-        if style == "Badge" or style == "Dot" or style == "Bar" then
+        if style == "Dot" or style == "Bar" then
             return toneColor(handle.Tone)
         end
         return Theme.Text
