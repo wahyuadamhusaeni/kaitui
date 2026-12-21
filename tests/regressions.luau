@@ -220,3 +220,57 @@ check("theme manager Flag = false registers no flag", function()
     Tab:CreateThemeManager({ Flag = false })
     assert(KaitUI.Flags.__Theme == nil, "Flag = false still registered __Theme")
 end)
+
+check("progress NaN default starts at zero", function()
+    local control = Tab:CreateProgress({ Name = "NaN progress", Default = 0 / 0 })
+    assert(control:Get() == 0, "a NaN Default poisoned the progress value")
+    control:Destroy()
+end)
+
+check("input Set reports text typed but not yet committed", function()
+    local calls, received = 0, nil
+    local input = Tab:CreateInput({ Name = "Typed", Default = "hi", Callback = function(value)
+        calls += 1
+        received = value
+    end })
+    for _, descendant in ipairs(input._frame:GetDescendants()) do
+        if descendant.ClassName == "TextBox" then
+            descendant.Text = "hello"
+        end
+    end
+    input:Set("hello")
+    assert(calls == 1 and received == "hello", "Set swallowed the uncommitted change")
+    input:Destroy()
+end)
+
+check("section takes the shared element options", function()
+    local section = Tab:CreateSection({ Name = "Shared", Tooltip = "tip", DependsOn = "NoSuchFlag" })
+    assert(section:GetTooltip() == "tip", "section dropped its Tooltip")
+    assert(section._frame.Visible == false, "section ignored its DependsOn rule")
+    section:Destroy()
+end)
+
+check("renaming an element updates its search name", function()
+    local log = Tab:CreateLog({ Name = "Old log" })
+    log:SetTitle("Board")
+    assert(log._searchKey == "board", "search still uses the old log title")
+    log:Destroy()
+end)
+
+check("autoload names are trimmed and leftovers stay asleep", function()
+    Window:SetAutoloadMode("Global")
+    Window:SetAutoload(nil, "Global")
+    Window:SetAutoload(" Leftover ", "Account")
+    assert(Window:GetAutoload("Account") == "Leftover", "autoload name was not trimmed")
+    Window:SetAutoloadMode("Account")
+    assert(Window:GetAutoload() == nil, "a leftover account autoload woke up on mode switch")
+    Window:SetAutoloadMode("Global")
+end)
+
+check("ClearWorkspace drops pending values and the autoload one shot", function()
+    Window:ClearWorkspace()
+    assert(Window:SaveConfig("Auto") == true, "config could not be saved after ClearWorkspace")
+    Window:SetAutoload("Auto")
+    local ok = Window:LoadAutoload()
+    assert(ok == true, "autoload still refused to run after ClearWorkspace")
+end)
