@@ -405,7 +405,8 @@ function Tab:OrderList(opts)
         local scale = window.Scale.Scale
         local top = scroller.AbsolutePosition.Y
         local bottom = top + scroller.AbsoluteSize.Y
-        local zone = ROW * scale
+        -- Capped so the two zones cannot overlap on a one-row list.
+        local zone = math.min(ROW * scale, scroller.AbsoluteSize.Y / 3)
         local speed = 0
         if lastPointer.Y < top + zone then
             speed = -(top + zone - lastPointer.Y) / zone

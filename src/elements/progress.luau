@@ -56,7 +56,9 @@ function Tab:Progress(opts)
     })
     corner(fill, UDim.new(1, 0))
 
-    local self_ = { Value = math.clamp(tonumber(opts.Default) or 0, 0, 1) }
+    local default = tonumber(opts.Default) or 0
+    -- NaN survives math.clamp, as Set already guards against.
+    local self_ = { Value = if default ~= default then 0 else math.clamp(default, 0, 1) }
     local formatter = opts.Format
     local function render(duration)
         local frac = self_.Value

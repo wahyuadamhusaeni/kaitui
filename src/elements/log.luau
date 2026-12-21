@@ -9,8 +9,15 @@ function Tab:Log(opts)
     local titleTop = compact and 4 or 10
     local lineHeight = TOUCH and 22 or 20
     local textSize = compact and 12 or 13
-    local maxLines = math.max(math.floor(tonumber(opts.MaxRows or opts.Lines) or 6), 1)
-    local maxEntries = math.max(math.floor(tonumber(opts.MaxEntries) or 100), 1)
+    local function capped(value, fallback)
+        value = tonumber(value)
+        if value == nil or value ~= value then
+            value = fallback
+        end
+        return math.max(math.floor(value), 1)
+    end
+    local maxLines = capped(opts.MaxRows or opts.Lines, 6)
+    local maxEntries = capped(opts.MaxEntries, 100)
     local listTop = hasHead and (titleTop + (opts.Desc and 38 or 22)) or (compact and 4 or inset)
     local bottom = compact and 6 or inset
     local listHeight = maxLines * lineHeight + 8
@@ -106,7 +113,12 @@ function Tab:Log(opts)
     end
 
     local function atEnd()
-        return list.CanvasPosition.Y >= list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y - 4
+        -- CanvasPosition is in unscaled units; the Absolute sizes are not.
+        local scale = self.Window and self.Window.Scale and self.Window.Scale.Scale or 1
+        if scale <= 0 then
+            scale = 1
+        end
+        return list.CanvasPosition.Y >= (list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y) / scale - 4
     end
 
     -- Push(text, color?): color is a Color3, "#rrggbb" or a theme key ("Success").
@@ -130,7 +142,9 @@ function Tab:Log(opts)
         trimTo(maxEntries)
         if follow then
             task.defer(function()
-                list.CanvasPosition = Vector2.new(0, 1e7)
+                if list.Parent then
+                    list.CanvasPosition = Vector2.new(0, 1e7)
+                end
             end)
         end
         return entry
@@ -152,13 +166,17 @@ function Tab:Log(opts)
     end
 
     function handle:SetTitle(text)
+        text = tostring(text or "")
         if title then
-            title.Text = tostring(text)
+            title.Text = text
         end
+        handle._searchName = text
+        handle._searchKey = string.lower(text)
     end
 
     function handle:SetMaxEntries(count)
-        maxEntries = math.max(math.floor(tonumber(count) or maxEntries), 1)
+        -- A NaN count used to disable the cap entirely.
+        maxEntries = capped(count, maxEntries)
         trimTo(maxEntries)
     end
 
