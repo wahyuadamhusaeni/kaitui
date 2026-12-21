@@ -1266,13 +1266,17 @@ function Tab:Table(opts)
     handle.Get = handle.GetRows
 
     function handle:AddRow(row, position)
+        -- The picker is anchored to a pooled cell; inserting a row would
+        -- leave it floating over a different row than the one it edits.
+        closePicker()
         row = type(row) == "table" and row or { row }
         -- Editable tables own their rows (SetRows clones them): an aliased
         -- row would let cell edits mutate the caller's table, and caller
         -- edits change the table without a render.
         row = editable and table.clone(row) or row
         local index = #handle.Rows + 1
-        if tonumber(position) then
+        position = tonumber(position)
+        if position and position == position then
             index = math.clamp(math.floor(position), 1, index)
         end
         table.insert(handle.Rows, index, row)
@@ -1323,6 +1327,7 @@ function Tab:Table(opts)
 
     -- Sort(nil) goes back to the given order.
     function handle:Sort(key, descending)
+        closePicker()
         sortKey = key ~= nil and findColumn(key) or nil
         sortDescending = descending == true
         if sortKey then
@@ -1333,13 +1338,20 @@ function Tab:Table(opts)
     end
 
     function handle:SetTitle(text)
+        text = tostring(text or "")
         if title then
-            title.Text = tostring(text)
+            title.Text = text
         end
+        handle._searchName = text
+        handle._searchKey = string.lower(text)
     end
 
     function handle:SetMaxRows(count)
-        maxRows = math.max(math.floor(tonumber(count) or maxRows), 1)
+        count = tonumber(count)
+        if count == nil or count ~= count then
+            count = maxRows
+        end
+        maxRows = math.max(math.floor(count), 1)
         fitHeight()
     end
 
@@ -1404,6 +1416,7 @@ function Tab:Table(opts)
         end)
     end
     function handle:SetSearch(text)
+        closePicker()
         if searchBox then
             searchBox.Text = tostring(text or "")
         end

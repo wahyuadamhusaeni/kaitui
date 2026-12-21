@@ -131,6 +131,14 @@ function Tab:Dropdown(opts)
                     marqueeStep = nil
                     return
                 end
+                -- Performance Mode can be switched on mid-marquee.
+                if Library.PerformanceMode then
+                    marqueeStep:Disconnect()
+                    marqueeStep = nil
+                    marqueeText.Visible = false
+                    valueLabel.TextTransparency = 0
+                    return
+                end
                 -- Nothing to scroll for while the window is hidden or minimized.
                 if not window.Open or window.Minimized then
                     return
@@ -861,6 +869,12 @@ function Tab:Dropdown(opts)
     list:GetPropertyChangedSignal("CanvasPosition"):Connect(renderRows)
 
     local function buildOptions()
+        -- A list that shrinks to where the search box hides must not keep
+        -- the old filter applied with no way to clear it.
+        if not (opts.Searchable ~= false and #options > (opts.SearchAfter or 0)) and filter ~= "" then
+            filter = ""
+            searchBox.Text = ""
+        end
         table.clear(lowerKeys)
         for _, entry in ipairs(pool) do
             entry.Option = nil
