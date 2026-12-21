@@ -446,7 +446,11 @@ end
 -- A KeyCode from an EnumItem or a key name; nil for "None", unknown names and anything else.
 function Library._keyCode(value)
     if typeof(value) == "EnumItem" then
-        return value
+        -- An item from another enum (or Unknown) can never be pressed.
+        if value.EnumType == Enum.KeyCode and value ~= Enum.KeyCode.Unknown then
+            return value
+        end
+        return nil
     end
     if type(value) == "string" then
         local ok, keyCode = pcall(function()
@@ -487,7 +491,7 @@ local function isolatedCall(callback)
 end
 
 local function numberFormat(min, max, step)
-    if type(step) ~= "number" or step <= 0 then
+    if type(step) ~= "number" or step <= 0 or step ~= step or step == math.huge then
         step = 1
     end
     -- Decimals in the step (0.25 -> 2), also for steps tostring writes as 1e-05.

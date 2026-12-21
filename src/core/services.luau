@@ -101,12 +101,19 @@ local function normalize(source, map)
     Library._validate(where, opts, COMMON_OPTIONS)
     if opts.Range then
         local low, high = tonumber(opts.Range[1]), tonumber(opts.Range[2])
-        if low == nil or high == nil then
+        if low == nil or high == nil or low ~= low or high ~= high then
             Library._warn(where .. ": Range should be { min, max } with two numbers. It was ignored.")
         else
             opts.Min = opts.Min or low
             opts.Max = opts.Max or high
         end
+    end
+    -- A NaN bound survives every clamp and poisons the value for good.
+    if type(opts.Min) == "number" and opts.Min ~= opts.Min then
+        opts.Min = nil
+    end
+    if type(opts.Max) == "number" and opts.Max ~= opts.Max then
+        opts.Max = nil
     end
     -- A reversed range would make every math.clamp(value, Min, Max) throw.
     if type(opts.Min) == "number" and type(opts.Max) == "number" and opts.Min > opts.Max then
