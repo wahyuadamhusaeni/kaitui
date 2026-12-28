@@ -954,6 +954,10 @@ function Tab:Dropdown(opts)
     -- A kept pick only counts once its option exists, so a list filled in after a
     -- config load changes the value; the callback runs so scripts see it.
     function self_:Refresh(newOptions, keepSelection, silent)
+        if newOptions ~= nil and type(newOptions) ~= "table" then
+            Library._warn(("Dropdown: SetOptions should get a table of options, got %s. It was ignored."):format(Library._describe(newOptions)))
+            return
+        end
         local before = currentValue()
         options = newOptions or {}
         if not keepSelection then
