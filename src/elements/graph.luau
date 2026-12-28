@@ -375,8 +375,8 @@ function Tab:Graph(opts)
 
     -- nil for either end scales that end to the data.
     function handle:SetRange(min, max)
-        fixedMin = type(min) == "number" and min or nil
-        fixedMax = type(max) == "number" and max or nil
+        fixedMin = type(min) == "number" and min == min and min or nil
+        fixedMax = type(max) == "number" and max == max and max or nil
         schedule()
     end
 
@@ -389,7 +389,10 @@ function Tab:Graph(opts)
 
     local rate = math.max(tonumber(opts.UpdateRate) or 1, 0.05)
     function handle:SetUpdateRate(seconds)
-        rate = math.max(tonumber(seconds) or rate, 0.05)
+        local wanted = tonumber(seconds)
+        if wanted and wanted == wanted then
+            rate = math.max(wanted, 0.05)
+        end
     end
 
     onTheme(plot, paint)
