@@ -262,7 +262,7 @@ function Tab:SelectSubTab(sub, instant)
             end
         end
     end
-    if type(sub) ~= "table" or not self._sub then
+    if type(sub) ~= "table" or not self._sub or not table.find(self._subTabs or {}, sub) then
         return
     end
     local previous = self.CurrentSubTab
