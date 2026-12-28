@@ -427,7 +427,11 @@ end
 -- rounded corner scales with it. The default is 10. Corners ease to the new
 -- radius instead of jumping. Returns the radius it settled on.
 function Library:SetCornerRadius(pixels, instant)
-    pixels = math.clamp(math.floor((tonumber(pixels) or 10) + 0.5), 0, 20)
+    pixels = tonumber(pixels) or 10
+    if pixels ~= pixels then
+        pixels = 10
+    end
+    pixels = math.clamp(math.floor(pixels + 0.5), 0, 20)
     Library.Roundness = pixels / 10
     for object, base in pairs(Library._cornerBases) do
         if not object.Parent then
@@ -650,8 +654,11 @@ function Window:SetDefaultTheme(name)
         name = tostring(name):match("^%s*(.-)%s*$")
     end
     if name == nil or name == "" then
-        if isfile(path) and type(delfile) == "function" then
-            pcall(delfile, path)
+        if isfile(path) then
+            if type(delfile) ~= "function" then
+                return false, "file API unavailable"
+            end
+            return pcall(delfile, path)
         end
         return true
     end
