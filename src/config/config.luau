@@ -210,7 +210,8 @@ end
 
 -- Anything listening for config changes (the config manager's status line).
 function Window:_configChanged()
-    for _, handler in ipairs(self._configListeners) do
+    -- Clone: a one-shot handler disconnecting itself must not skip the next.
+    for _, handler in ipairs(table.clone(self._configListeners)) do
         safeCall(handler)
     end
 end
@@ -413,7 +414,10 @@ function Window:RenameConfig(name, newName)
         return false, err
     end
     if not caseOnly and type(delfile) == "function" then
-        pcall(delfile, configPath(self, name))
+        local deleted, deleteErr = pcall(delfile, configPath(self, name))
+        if not deleted then
+            return false, "could not delete the old config: " .. tostring(deleteErr)
+        end
     end
     if self.LoadedConfig == name then
         self.LoadedConfig = newName
@@ -572,9 +576,13 @@ local function readText(path)
 end
 
 local function removeFile(path)
-    if fileApiAvailable() and type(delfile) == "function" and isfile(path) then
-        pcall(delfile, path)
+    if not fileApiAvailable() or not isfile(path) then
+        return true
     end
+    if type(delfile) ~= "function" then
+        return false, "file API unavailable"
+    end
+    return pcall(delfile, path)
 end
 
 -- Manager settings (autoload mode) live beside the configs, apart
@@ -646,15 +654,15 @@ function Window:SetAutoload(name, scope)
     end
     local ok, err = true, nil
     if name == nil or name == "" then
-        removeFile(autoloadPath(self, scope))
-        if scope == "Global" then
-            removeFile(autoloadPath(self, "Account"))
+        ok, err = removeFile(autoloadPath(self, scope))
+        if ok and scope == "Global" then
+            ok, err = removeFile(autoloadPath(self, "Account"))
         end
     else
         ensureFolder(self.ConfigFolder)
         ok, err = pcall(writefile, autoloadPath(self, scope), tostring(name))
         if ok and scope == "Global" then
-            removeFile(autoloadPath(self, "Account"))
+            ok, err = removeFile(autoloadPath(self, "Account"))
         end
     end
     self:_configChanged()
