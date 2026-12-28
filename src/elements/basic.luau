@@ -219,7 +219,10 @@ function Tab:Label(opts)
             end
         end)
         function handle:SetUpdateRate(seconds)
-            rate = math.max(tonumber(seconds) or rate, 0.05)
+            local wanted = tonumber(seconds)
+            if wanted and wanted == wanted then
+                rate = math.max(wanted, 0.05)
+            end
         end
     end
     return finishElement(self, opts, handle, text_, "Label")
@@ -355,16 +358,20 @@ local function rowButton(tab, opts)
         safeCall(opts.Callback)
     end)
 
-    return finishElement(tab, opts, {
+    local handle = {
         _title = title,
         _titleColor = textColor,
         _fillHost = box,
-        SetText = function(_, value)
-            title.Text = tostring(value == nil and "" or value)
-        end,
         -- Only Confirm / HoldToConfirm buttons arm; on others Disarm does nothing.
         Disarm = function() end,
-    }, button, "Button")
+    }
+    function handle:SetText(value)
+        local text = tostring(value == nil and "" or value)
+        title.Text = text
+        handle._searchName = text
+        handle._searchKey = string.lower(text)
+    end
+    return finishElement(tab, opts, handle, button, "Button")
 end
 
 function Tab:Button(opts)
@@ -426,16 +433,20 @@ function Tab:Button(opts)
         safeCall(opts.Callback)
     end)
 
-    return finishElement(self, opts, {
+    local handle = {
         _title = title,
         _titleColor = textColor,
         _fillHost = button,
-        SetText = function(_, value)
-            title.Text = tostring(value == nil and "" or value)
-        end,
         -- Only Confirm / HoldToConfirm buttons arm; on others Disarm does nothing.
         Disarm = function() end,
-    }, button, "Button")
+    }
+    function handle:SetText(value)
+        local text = tostring(value == nil and "" or value)
+        title.Text = text
+        handle._searchName = text
+        handle._searchKey = string.lower(text)
+    end
+    return finishElement(self, opts, handle, button, "Button")
 end
 
 function Tab:Toggle(opts)
