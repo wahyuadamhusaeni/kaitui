@@ -351,6 +351,15 @@ Elements:CreateParagraph({
     Content = "Longer text wraps across as many lines as it needs.",
 })
 
+Elements:CreateLabel("Label: a single line of text")
+
+Elements:CreateDivider({ Text = "divider" })
+
+Elements:CreateButtonRow({
+    { Name = "Copy link", Callback = function() print("[Example] copy link") end },
+    { Name = "Reset", Style = "Danger", Callback = function() print("[Example] reset") end },
+})
+
 Elements:CreateSection("Media and tables")
 
 Elements:CreateImage({
