@@ -77,7 +77,8 @@ local COMMON_OPTIONS = {
     Callback = "function", OnChanged = "function", OnRelease = "function", Update = "function", Format = "function",
     Options = "table", Range = "table", Columns = "table", Rows = "table", Items = "table",
     Min = "number", Max = "number", Step = "number", UpdateRate = "number", MaxRows = "number", Lines = "number",
-    MaxLength = "number", Height = "number", Points = "number", Decimals = "number",
+    MaxLength = "number", Height = "number", Points = "number", Decimals = "number", SearchAfter = "number",
+    RowHeight = "number",
     Tooltip = "string|table|boolean", Icon = "string|number|table|boolean", DependsOn = "string|table|function",
 }
 
@@ -108,12 +109,13 @@ local function normalize(source, map)
             opts.Max = opts.Max or high
         end
     end
-    -- A NaN bound survives every clamp and poisons the value for good.
-    if type(opts.Min) == "number" and opts.Min ~= opts.Min then
-        opts.Min = nil
-    end
-    if type(opts.Max) == "number" and opts.Max ~= opts.Max then
-        opts.Max = nil
+    -- A NaN bound survives every clamp and poisons the value for good, and
+    -- the same goes for the other numeric options: a NaN MaxRows, Lines or
+    -- UpdateRate would disable caps and sizing instead of using defaults.
+    for _, key in ipairs({ "Min", "Max", "Step", "UpdateRate", "MaxRows", "Lines", "MaxLength", "Height", "Points", "Decimals", "SearchAfter", "RowHeight" }) do
+        if type(opts[key]) == "number" and opts[key] ~= opts[key] then
+            opts[key] = nil
+        end
     end
     -- A reversed range would make every math.clamp(value, Min, Max) throw.
     if type(opts.Min) == "number" and type(opts.Max) == "number" and opts.Min > opts.Max then
