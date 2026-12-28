@@ -237,12 +237,14 @@ function Window:_buildBackdrop(opts)
     self._weatherKick = 0
     self._backdropShown = false
     self._backdropEnabled = opts.Enabled ~= false
-    self._backdropTint = math.clamp(tonumber(opts.Tint) or 0.45, 0, 1)
+    self._backdropTint = math.clamp(tonumber(opts.Tint) == tonumber(opts.Tint) and tonumber(opts.Tint) or 0.45, 0, 1)
     self._backdropDim = opts.Dim ~= false
     self._dimLevel = self._backdropDim and 1 or 0
     -- Half the particles on touch screens unless the script asks otherwise.
-    self._weatherDensity = math.clamp(tonumber(opts.Density) or (TOUCH and 0.5 or 1), 0, 3)
-    self._weatherSpeed = math.clamp(tonumber(opts.Speed) or 1, 0.1, 3)
+    local density = tonumber(opts.Density)
+    self._weatherDensity = math.clamp(density == density and density or (TOUCH and 0.5 or 1), 0, 3)
+    local speed = tonumber(opts.Speed)
+    self._weatherSpeed = math.clamp(speed == speed and speed or 1, 0.1, 3)
     self.Weather = weatherName(opts.Weather == nil and "Snow" or opts.Weather)
     self.WeatherMode = "Screen"
     self:SetWeatherMode(opts.Mode)
@@ -540,7 +542,8 @@ function Window:SetWeatherDensity(density)
     if not self._backdrop then
         return
     end
-    self._weatherDensity = math.clamp(tonumber(density) or 1, 0, 3)
+    density = tonumber(density) or 1
+    self._weatherDensity = math.clamp(density == density and density or 1, 0, 3)
     self:_rebuildWeather()
 end
 
@@ -548,7 +551,8 @@ function Window:SetWeatherSpeed(speed)
     if not self._backdrop then
         return
     end
-    self._weatherSpeed = math.clamp(tonumber(speed) or 1, 0.1, 3)
+    speed = tonumber(speed) or 1
+    self._weatherSpeed = math.clamp(speed == speed and speed or 1, 0.1, 3)
 end
 
 -- Minimize: the window folds into a Dynamic Island style pill hanging from
