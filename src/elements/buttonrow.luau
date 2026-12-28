@@ -17,7 +17,7 @@ function Tab:ButtonRow(opts)
         if type(spec) == "string" then
             spec = { Name = spec }
         end
-        local text = spec.Name or spec.Title or "Button"
+        local text = tostring(spec.Name or spec.Title or "Button")
         table.insert(names, text)
         local button, text_ = softButton(holder, text, {
             Position = UDim2.new((index - 1) / count, (index - 1) * 6 / count, 0, 0),
@@ -40,6 +40,9 @@ function Tab:ButtonRow(opts)
         local entry = handle.Buttons[index]
         if entry then
             entry.Label.Text = tostring(text)
+            names[index] = tostring(text)
+            handle._searchName = table.concat(names, " ")
+            handle._searchKey = string.lower(handle._searchName)
         end
     end
     -- The row takes the options every element takes, next to its list of buttons.
