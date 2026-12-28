@@ -7,6 +7,9 @@ function Window:Notify(opts)
         self._islandActivity(opts)
     end
     local duration = tonumber(opts.Duration) or 4
+    if duration ~= duration then
+        duration = 4
+    end
     local timed = opts.Duration ~= nil
     local titleColor = NOTIFY_COLORS[opts.Type] or Theme.Text
     local thumbnail = opts.Thumbnail
@@ -173,7 +176,7 @@ function Window:Notify(opts)
     if type(opts.Progress) == "number" then
         manual = true
         track.Visible = true
-        progress.Size = UDim2.fromScale(math.clamp(opts.Progress, 0, 1), 1)
+        progress.Size = UDim2.fromScale(opts.Progress == opts.Progress and math.clamp(opts.Progress, 0, 1) or 0, 1)
     end
 
     local entered = false
@@ -328,10 +331,12 @@ function Window:Notify(opts)
     end
     handle.Close = handle.Dismiss
     function handle.SetTitle(first, second)
+        if dismissed then return end
         local text = argument(first, second)
         titleLabel.Text = tostring(text == nil and "" or text)
     end
     function handle.SetContent(first, second)
+        if dismissed then return end
         local text = argument(first, second)
         text = tostring(text == nil and "" or text)
         if text == "" and not contentLabel then
@@ -346,6 +351,9 @@ function Window:Notify(opts)
     function handle.SetProgress(first, second)
         if dismissed then return end
         local fraction = tonumber(argument(first, second)) or 0
+        if fraction ~= fraction then
+            fraction = 0
+        end
         manual = true
         track.Visible = true
         tween(progress, { Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1) }, 0.2)
