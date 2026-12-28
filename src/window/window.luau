@@ -115,7 +115,8 @@ function Library.Window(_, opts)
         Library.DefaultTheme = startTheme
     end
     self:_applyDefaultTheme()
-    self._uiScale = math.clamp(tonumber(opts.UIScale) or 1, 0.6, 1.5)
+    local uiScale = tonumber(opts.UIScale) or 1
+    self._uiScale = math.clamp(uiScale == uiScale and uiScale or 1, 0.6, 1.5)
     self._adaptive = opts.AdaptiveSize ~= false
     self.UIScale = self._uiScale
     if opts.Density ~= nil then
