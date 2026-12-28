@@ -977,6 +977,11 @@ function Tab:Groupbox(opts, icon)
         group._listeners = {}
         window._controlsDirty = true
         box:Destroy()
+        -- The box lived in a column, not the tab list, so ChildRemoved
+        -- never fired: refresh the empty prompt by hand.
+        if type(owner._refreshEmpty) == "function" then
+            owner:_refreshEmpty()
+        end
     end
 
     if opts.Collapsed then
@@ -1386,6 +1391,9 @@ function Tab:Tabbox(opts)
         tabbox._destroyed = true
         window._controlsDirty = true
         box:Destroy()
+        if type(owner._refreshEmpty) == "function" then
+            owner:_refreshEmpty()
+        end
     end
 
     for _, entry in ipairs(opts.Tabs or {}) do
