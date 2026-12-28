@@ -179,6 +179,9 @@ function Window:SetSize(size, instant)
     if typeof(size) ~= "Vector2" or self._resizeActive then
         return
     end
+    if size.X ~= size.X or size.Y ~= size.Y then
+        return
+    end
     local minSize = self._minSize or Vector2.zero
     -- Max(minSize) like the grip's clampSize: a MaxSize lowered under
     -- MinSize must not make math.clamp throw.
