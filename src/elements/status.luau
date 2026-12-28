@@ -360,7 +360,10 @@ function Tab:Status(opts)
             end
         end)
         function handle:SetUpdateRate(seconds)
-            rate = math.max(tonumber(seconds) or rate, 0.05)
+            local wanted = tonumber(seconds)
+            if wanted and wanted == wanted then
+                rate = math.max(wanted, 0.05)
+            end
         end
     end
     if opts.Pin then
@@ -652,7 +655,10 @@ function Tab:StatusList(opts)
     end
     local rate = math.max(tonumber(opts.UpdateRate) or 1, 0.05)
     function handle:SetUpdateRate(seconds)
-        rate = math.max(tonumber(seconds) or rate, 0.05)
+        local wanted = tonumber(seconds)
+        if wanted and wanted == wanted then
+            rate = math.max(wanted, 0.05)
+        end
     end
 
     -- Theme tags are baked into the text, so a theme change repaints the rows.
