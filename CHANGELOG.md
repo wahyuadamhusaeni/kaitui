@@ -6,6 +6,18 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-28
+
+### Fixed
+
+- NaN numeric options (`MaxRows`, `Lines`, `MaxLength`, `Height`, `Points`, `Decimals`, `UpdateRate`, `SearchAfter`, `RowHeight`, `Step`) now fall back to their defaults instead of disabling caps and sizing, and a string `SearchAfter` is converted like other numeric options instead of crashing the dropdown constructor. `Dropdown:SetOptions` with a non-table warns and keeps the current options instead of corrupting the element. NaN also falls back in `SetCornerRadius`, `SetUIScale` (and the `UIScale` window option), weather density and speed, toast `Duration` and `Progress`, graph `SetRange` ends, and `SetUpdateRate`; `SetSize` with a NaN component is ignored.
+- A closed toast ignores `SetTitle` and `SetContent` like it already ignored `SetProgress`, instead of writing to destroyed labels.
+- Renaming a Button or a ButtonRow entry updates the name window search finds, like the other elements already did.
+- The tab empty prompt returns after the last groupbox or tabbox is destroyed.
+- `SelectSubTab` ignores a table that is not one of the tab's own sub tabs instead of erroring and leaving the tab stuck.
+- Configs: a one-shot `OnConfigChanged` handler disconnecting itself no longer skips the next handler; `RenameConfig` reports failure when the old file cannot be deleted instead of reporting success with both files left behind; clearing the autoload or the default theme reports failure when the file cannot be removed.
+- The demo now shows a Label, a Divider and a ButtonRow, so the Elements tab really has one of every element.
+
 ## [1.0.4] - 2026-12-21
 
 ### Fixed
