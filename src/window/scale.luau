@@ -49,7 +49,11 @@ end
 
 -- UI scale: 0.6 to 1.5 on top of the automatic fit to small screens.
 function Window:SetUIScale(value)
-    value = math.clamp(tonumber(value) or 1, 0.6, 1.5)
+    value = tonumber(value) or 1
+    if value ~= value then
+        value = 1
+    end
+    value = math.clamp(value, 0.6, 1.5)
     self.UIScale = value
     self._uiScale = value
     self:_fitToScreen()
